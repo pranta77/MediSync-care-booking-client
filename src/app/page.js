@@ -1,6 +1,7 @@
 import Departments from "@/components/home/Departments";
 import FeaturedSpecialists from "@/components/home/FeaturedSpecialists";
 import Hero from "@/components/home/Hero";
+import HowItWorks from "@/components/home/HowItWorks";
 import Image from "next/image";
 
 export default function Home() {
@@ -10,6 +11,7 @@ export default function Home() {
     <Hero/>
     <FeaturedSpecialists/>
     <Departments/>
+    <HowItWorks/>
   
     </>
   );
