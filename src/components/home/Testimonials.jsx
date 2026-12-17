@@ -70,13 +70,13 @@ export default function Testimonials() {
         {/* Section Heading */}
         <div className="mb-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
-            <span className="inline-block rounded-full bg-[#BFE8F5]/50 px-4 py-2 text-sm font-semibold text-[#101B35]">
+            <span className="inline-block rounded-full bg-ice/50 px-4 py-2 text-sm font-semibold text-navy">
               Patient Experiences
             </span>
 
-            <h2 className="mt-5 text-3xl font-bold tracking-tight text-[#101B35] sm:text-4xl">
+            <h2 className="mt-5 text-3xl font-bold tracking-tight text-navy sm:text-4xl">
               What Patients Say About{" "}
-              <span className="text-[#FF6B6B]">MediSync</span>
+              <span className="text-coral">MediSync</span>
             </h2>
 
             <p className="mt-4 leading-7 text-slate-600">
@@ -91,7 +91,7 @@ export default function Testimonials() {
               type="button"
               onClick={handlePrevious}
               aria-label="Previous testimonials"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 text-[#101B35] transition hover:border-[#101B35] hover:bg-[#101B35] hover:text-white"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 text-navy transition hover:border-navy hover:bg-navy hover:text-white"
             >
               <ChevronLeft size={22} />
             </button>
@@ -100,7 +100,7 @@ export default function Testimonials() {
               type="button"
               onClick={handleNext}
               aria-label="Next testimonials"
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-[#101B35] text-white transition hover:bg-[#263653]"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-navy text-white transition hover:bg-deep-slate"
             >
               <ChevronRight size={22} />
             </button>
@@ -112,11 +112,11 @@ export default function Testimonials() {
           {visibleTestimonials.map((testimonial, index) => (
             <article
               key={`${testimonial.name}-${index}`}
-              className="relative rounded-2xl border border-slate-100 bg-[#F5F8FC] p-7 transition duration-300 hover:-translate-y-1 hover:border-[#BFE8F5] hover:shadow-xl hover:shadow-[#101B35]/5"
+              className="relative rounded-2xl border border-slate-100 bg-soft-white p-7 transition duration-300 hover:-translate-y-1 hover:border-ice hover:shadow-xl hover:shadow-navy/5"
             >
               <Quote
                 size={35}
-                className="absolute right-7 top-7 text-[#BFE8F5]"
+                className="absolute right-7 top-7 text-ice"
               />
 
               {/* Stars */}
@@ -135,17 +135,17 @@ export default function Testimonials() {
               </div>
 
               <p className="min-h-28 text-sm leading-7 text-slate-600">
-                "{testimonial.feedback}"
+                {testimonial.feedback}&quot;
               </p>
 
               {/* Patient Information */}
               <div className="mt-7 flex items-center gap-3 border-t border-slate-200 pt-5">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#101B35] text-sm font-bold text-[#BFE8F5]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-navy text-sm font-bold text-ice">
                   {testimonial.initials}
                 </div>
 
                 <div>
-                  <h3 className="font-semibold text-[#101B35]">
+                  <h3 className="font-semibold text-navy">
                     {testimonial.name}
                   </h3>
                   <p className="mt-1 text-xs text-slate-500">
@@ -168,7 +168,7 @@ export default function Testimonials() {
               aria-current={currentIndex === index ? "true" : undefined}
               className={`h-2.5 rounded-full transition-all ${
                 currentIndex === index
-                  ? "w-8 bg-[#FF6B6B]"
+                  ? "w-8 bg-coral"
                   : "w-2.5 bg-slate-300 hover:bg-slate-400"
               }`}
             />

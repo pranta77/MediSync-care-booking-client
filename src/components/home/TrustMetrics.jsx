@@ -58,7 +58,7 @@ export default function TrustMetrics() {
             </p>
 
             <div className="mt-8 grid grid-cols-2 gap-4">
-              <div className="rounded-2xl text-navy p-5">
+              <div className="rounded-2xl bg-navy p-5">
                 <ShieldCheck className="mb-3 text-ice" size={28} />
                 <h3 className="font-semibold text-white">
                   Trust & Safety
