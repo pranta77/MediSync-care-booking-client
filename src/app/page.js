@@ -2,6 +2,7 @@ import Departments from "@/components/home/Departments";
 import FeaturedSpecialists from "@/components/home/FeaturedSpecialists";
 import Hero from "@/components/home/Hero";
 import HowItWorks from "@/components/home/HowItWorks";
+import TrustMetrics from "@/components/home/TrustMetrics";
 import Image from "next/image";
 
 export default function Home() {
@@ -12,6 +13,7 @@ export default function Home() {
     <FeaturedSpecialists/>
     <Departments/>
     <HowItWorks/>
+    <TrustMetrics/>
   
     </>
   );

@@ -47,21 +47,21 @@ export default function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="relative overflow-hidden bg-[#101B35] px-4 py-20 sm:px-6 lg:px-8"
+      className="relative overflow-hidden bg-navy px-4 py-20 sm:px-6 lg:px-8"
     >
-      <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-[#BFE8F5]/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -left-32 h-80 w-80 rounded-full bg-[#FF6B6B]/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-ice/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -left-32 h-80 w-80 rounded-full bg-coral/10 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl">
         <div className="mx-auto mb-14 max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#BFE8F5]/20 bg-[#BFE8F5]/10 px-4 py-2 text-sm font-medium text-[#BFE8F5]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-ice/20 bg-ice/10 px-4 py-2 text-sm font-medium text-ice">
             <CheckCircle2 size={16} />
             Simple & Convenient
           </span>
 
           <h2 className="mt-5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Your Healthcare Journey,
-            <span className="block text-[#BFE8F5]">Made Simple</span>
+            <span className="block text-ice">Made Simple</span>
           </h2>
 
           <p className="mt-4 leading-7 text-slate-300">
@@ -77,7 +77,7 @@ export default function HowItWorks() {
             return (
               <div
                 key={step.number}
-                className="group relative rounded-2xl border border-white/10 bg-white/[0.05] p-6 transition duration-300 hover:-translate-y-2 hover:border-[#BFE8F5]/40 hover:bg-white/[0.08]"
+                className="group relative rounded-2xl border border-white/10 bg-white/5 p-6 transition duration-300 hover:-translate-y-2 hover:border-ice/40 hover:bg-white/8"
               >
                 <div className="mb-7 flex items-center justify-between">
                   <div
@@ -100,7 +100,7 @@ export default function HowItWorks() {
                 </p>
 
                 {index !== steps.length - 1 && (
-                  <div className="absolute -right-4 top-11 z-10 hidden h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#263653] text-[#BFE8F5] lg:flex">
+                  <div className="absolute -right-4 top-11 z-10 hidden h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-deep-slate text-ice lg:flex">
                     <ArrowRight size={16} />
                   </div>
                 )}
