@@ -1,8 +1,9 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
 import Link from "next/link";
 
 import {
@@ -13,6 +14,8 @@ import {
   ArrowRight,
   Stethoscope,
   ReceiptText,
+  AlertTriangle,
+  Loader2,
 } from "lucide-react";
 
 const overviewCards = [
@@ -46,6 +49,16 @@ const overviewCards = [
   },
 ];
 
+function getTodayDate() {
+  const date = new Date();
+
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
 function EmptyState({ icon: Icon, title, description, action }) {
   return (
     <div className="flex flex-col items-center justify-center px-5 py-12 text-center">
@@ -72,7 +85,11 @@ function EmptyState({ icon: Icon, title, description, action }) {
   );
 }
 
-function AppointmentCard({ appointment }) {
+function AppointmentCard({
+  appointment,
+  onCancel,
+  isCancelling,
+}) {
   const statusStyles = {
     Pending: "bg-amber-50 text-amber-700",
     Confirmed: "bg-blue-50 text-blue-700",
@@ -88,6 +105,10 @@ function AppointmentCard({ appointment }) {
     month: "short",
     year: "numeric",
   });
+
+  const canCancel =
+    appointment.status === "Pending" &&
+    appointment.date >= getTodayDate();
 
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -130,6 +151,17 @@ function AppointmentCard({ appointment }) {
         <p className="text-xs text-slate-500">
           {appointment.mode}
         </p>
+
+        {canCancel && (
+          <button
+            type="button"
+            onClick={() => onCancel(appointment)}
+            disabled={isCancelling}
+            className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Cancel Appointment
+          </button>
+        )}
       </div>
     </div>
   );
@@ -146,68 +178,125 @@ export default function PatientDashboardPage() {
   const [appointments, setAppointments] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedAppointment, setSelectedAppointment] = useState(null);
+  const [isCancelling, setIsCancelling] = useState(false);
 
-  useEffect(() => {
-    async function fetchDashboardData() {
-      try {
-        const { data, error } = await authClient.token();
+  // Fetch dashboard information
+  const fetchDashboardData = useCallback(async (showLoading = true) => {
+    try {
+      if (showLoading) setIsLoading(true);
 
-        if (error || !data?.token) {
-          throw new Error("Unable to authenticate your request.");
-        }
+      setError("");
 
-        const headers = {
-          Authorization: `Bearer ${data.token}`,
-        };
+      const { data, error } = await authClient.token();
 
-        const [summaryResponse, appointmentsResponse] =
-          await Promise.all([
-            fetch(
-              `${process.env.NEXT_PUBLIC_API_URL}/api/patient/summary`,
-              { headers }
-            ),
-            fetch(
-              `${process.env.NEXT_PUBLIC_API_URL}/api/patient/appointments`,
-              { headers }
-            ),
-          ]);
-
-        const summaryResult = await summaryResponse.json();
-        const appointmentsResult = await appointmentsResponse.json();
-
-        if (!summaryResponse.ok || !summaryResult.success) {
-          throw new Error(
-            summaryResult.message || "Failed to load dashboard summary."
-          );
-        }
-
-        if (
-          !appointmentsResponse.ok ||
-          !appointmentsResult.success
-        ) {
-          throw new Error(
-            appointmentsResult.message ||
-              "Failed to load appointments."
-          );
-        }
-
-        setSummary(summaryResult.summary);
-        setAppointments(appointmentsResult.appointments || []);
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setIsLoading(false);
+      if (error || !data?.token) {
+        throw new Error("Unable to authenticate your request.");
       }
-    }
 
-    fetchDashboardData();
+      const headers = {
+        Authorization: `Bearer ${data.token}`,
+      };
+
+      const [summaryResponse, appointmentsResponse] =
+        await Promise.all([
+          fetch(
+            `${process.env.NEXT_PUBLIC_API_URL}/api/patient/summary`,
+            { headers }
+          ),
+          fetch(
+            `${process.env.NEXT_PUBLIC_API_URL}/api/patient/appointments`,
+            { headers }
+          ),
+        ]);
+
+      const summaryResult = await summaryResponse.json();
+      const appointmentsResult = await appointmentsResponse.json();
+
+      if (!summaryResponse.ok || !summaryResult.success) {
+        throw new Error(
+          summaryResult.message || "Failed to load dashboard summary."
+        );
+      }
+
+      if (
+        !appointmentsResponse.ok ||
+        !appointmentsResult.success
+      ) {
+        throw new Error(
+          appointmentsResult.message || "Failed to load appointments."
+        );
+      }
+
+      setSummary(summaryResult.summary);
+      setAppointments(appointmentsResult.appointments || []);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      if (showLoading) setIsLoading(false);
+    }
   }, []);
 
-  const today = [
-    new Date().getFullYear(),
-    String(new Date().getMonth() + 1).padStart(2, "0"),
-    String(new Date().getDate()).padStart(2, "0"),
-  ].join("-");
+  useEffect(() => {
+  let isMounted = true;
+
+  const loadDashboard = async () => {
+    if (!isMounted) return;
+
+    await fetchDashboardData();
+  };
+
+  loadDashboard();
+
+  return () => {
+    isMounted = false;
+  };
+}, [fetchDashboardData]);
+
+  // Cancel appointment
+  const handleCancelAppointment = async () => {
+    if (!selectedAppointment) return;
+
+    try {
+      setIsCancelling(true);
+
+      const { data, error } = await authClient.token();
+
+      if (error || !data?.token) {
+        throw new Error("Unable to authenticate your request.");
+      }
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/patient/appointments/${selectedAppointment._id}/cancel`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${data.token}`,
+          },
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Failed to cancel appointment."
+        );
+      }
+
+      toast.success("Appointment cancelled successfully!");
+
+      setSelectedAppointment(null);
+
+      await fetchDashboardData(false);
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setIsCancelling(false);
+    }
+  };
+
+  const today = getTodayDate();
 
   const upcomingAppointments = appointments.filter(
     (appointment) =>
@@ -316,13 +405,15 @@ export default function PatientDashboardPage() {
                 <AppointmentCard
                   key={appointment._id}
                   appointment={appointment}
+                  onCancel={setSelectedAppointment}
+                  isCancelling={isCancelling}
                 />
               ))
             ) : (
               <EmptyState
                 icon={CalendarDays}
                 title="No upcoming consultations"
-                description="You haven't booked any upcoming appointments yet. Find a specialist and schedule your consultation."
+                description="You haven't booked any upcoming appointments yet. Find a specialist and schedule your first consultation."
                 action="Explore Specialists"
               />
             )}
@@ -383,6 +474,70 @@ export default function PatientDashboardPage() {
         </div>
 
       </div>
+
+      {/* Cancellation Confirmation Dialog */}
+      {selectedAppointment && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-navy/50 px-4 py-6 backdrop-blur-sm"
+          onClick={() => {
+            if (!isCancelling) setSelectedAppointment(null);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-dialog-title"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+              <AlertTriangle size={25} />
+            </div>
+
+            <h2
+              id="cancel-dialog-title"
+              className="text-xl font-bold text-navy"
+            >
+              Cancel Appointment?
+            </h2>
+
+            <p className="mt-3 text-sm leading-6 text-slate-500">
+              Are you sure you want to cancel your appointment with{" "}
+              <span className="font-semibold text-navy">
+                {selectedAppointment.doctorName}
+              </span>
+              ? This action will release your reserved consultation slot.
+            </p>
+
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                disabled={isCancelling}
+                onClick={() => setSelectedAppointment(null)}
+                className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                Keep Appointment
+              </button>
+
+              <button
+                type="button"
+                disabled={isCancelling}
+                onClick={handleCancelAppointment}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isCancelling ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Cancelling...
+                  </>
+                ) : (
+                  "Yes, Cancel"
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

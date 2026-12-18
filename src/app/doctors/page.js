@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -13,8 +12,9 @@ import {
   ChevronLeft,
   ChevronRight,
   BadgeCheck,
-  X,
+  Loader2,
 } from "lucide-react";
+import Image from "next/image";
 
 const departments = [
   "All Departments",
@@ -26,85 +26,19 @@ const departments = [
   "General Medicine",
 ];
 
-// Temporary UI preview data. Replace with API data later.
-const demoDoctors = [
-  {
-    id: 1,
-    name: "Dr. Sarah Ahmed",
-    specialty: "Cardiology",
-    qualification: "MBBS, MD (Cardiology)",
-    location: "Chattogram",
-    fee: 1200,
-    rating: 4.9,
-    reviews: 124,
-    experience: "12 years",
-    initials: "SA",
-  },
-  {
-    id: 2,
-    name: "Dr. Rahim Hasan",
-    specialty: "Neurology",
-    qualification: "MBBS, FCPS (Neurology)",
-    location: "Dhaka",
-    fee: 1500,
-    rating: 4.8,
-    reviews: 98,
-    experience: "10 years",
-    initials: "RH",
-  },
-  {
-    id: 3,
-    name: "Dr. Nusrat Jahan",
-    specialty: "Pediatrics",
-    qualification: "MBBS, DCH",
-    location: "Chattogram",
-    fee: 900,
-    rating: 4.9,
-    reviews: 86,
-    experience: "8 years",
-    initials: "NJ",
-  },
-  {
-    id: 4,
-    name: "Dr. Tanvir Hossain",
-    specialty: "Dermatology",
-    qualification: "MBBS, DDV",
-    location: "Dhaka",
-    fee: 1100,
-    rating: 4.7,
-    reviews: 75,
-    experience: "9 years",
-    initials: "TH",
-  },
-  {
-    id: 5,
-    name: "Dr. Farhana Islam",
-    specialty: "Orthopedics",
-    qualification: "MBBS, MS (Orthopedics)",
-    location: "Chattogram",
-    fee: 1300,
-    rating: 4.8,
-    reviews: 112,
-    experience: "11 years",
-    initials: "FI",
-  },
-  {
-    id: 6,
-    name: "Dr. Imran Kabir",
-    specialty: "General Medicine",
-    qualification: "MBBS, FCPS (Medicine)",
-    location: "Dhaka",
-    fee: 800,
-    rating: 4.6,
-    reviews: 64,
-    experience: "7 years",
-    initials: "IK",
-  },
-];
-
 const ITEMS_PER_PAGE = 6;
 
 export default function DoctorsPage() {
+  // Doctor data
+  const [doctors, setDoctors] = useState([]);
+  const [totalDoctors, setTotalDoctors] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+
+  // Loading and error
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Filters
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("All Departments");
   const [location, setLocation] = useState("");
@@ -113,55 +47,69 @@ export default function DoctorsPage() {
   const [sort, setSort] = useState("recommended");
   const [currentPage, setCurrentPage] = useState(1);
 
-  const filteredDoctors = useMemo(() => {
-    let result = demoDoctors.filter((doctor) => {
-      const matchesSearch =
-        doctor.name.toLowerCase().includes(search.toLowerCase()) ||
-        doctor.specialty.toLowerCase().includes(search.toLowerCase());
+  // Fetch doctors from backend
+  const fetchDoctors = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-      const matchesDepartment =
-        department === "All Departments" ||
-        doctor.specialty === department;
+      const params = new URLSearchParams({
+        page: currentPage.toString(),
+        limit: ITEMS_PER_PAGE.toString(),
+        sort,
+      });
 
-      const matchesLocation =
-        doctor.location.toLowerCase().includes(location.toLowerCase());
+      // Add search and filters only when provided
+      if (search.trim()) {
+        params.set("search", search.trim());
+      }
 
-      const matchesMinFee =
-        minFee === "" || doctor.fee >= Number(minFee);
+      if (department !== "All Departments") {
+        params.set("department", department);
+      }
 
-      const matchesMaxFee =
-        maxFee === "" || doctor.fee <= Number(maxFee);
+      if (location.trim()) {
+        params.set("location", location.trim());
+      }
 
-      return (
-        matchesSearch &&
-        matchesDepartment &&
-        matchesLocation &&
-        matchesMinFee &&
-        matchesMaxFee
+      if (minFee !== "") {
+        params.set("minFee", minFee);
+      }
+
+      if (maxFee !== "") {
+        params.set("maxFee", maxFee);
+      }
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/doctors?${params.toString()}`,
       );
-    });
 
-    if (sort === "fee-low") {
-      result.sort((a, b) => a.fee - b.fee);
-    } else if (sort === "fee-high") {
-      result.sort((a, b) => b.fee - a.fee);
-    } else if (sort === "rating") {
-      result.sort((a, b) => b.rating - a.rating);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to fetch doctors.");
+      }
+
+      setDoctors(data.doctors || []);
+      setTotalDoctors(data.totalDoctors || 0);
+      setTotalPages(data.totalPages || 0);
+    } catch (error) {
+      console.error("Fetch doctors error:", error);
+
+      setDoctors([]);
+      setTotalDoctors(0);
+      setTotalPages(0);
+      setError(error.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
     }
+  }, [search, department, location, minFee, maxFee, sort, currentPage]);
 
-    return result;
-  }, [search, department, location, minFee, maxFee, sort]);
+  useEffect(() => {
+    fetchDoctors();
+  }, [fetchDoctors]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredDoctors.length / ITEMS_PER_PAGE)
-  );
-
-  const paginatedDoctors = filteredDoctors.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
-  );
-
+  // Reset filters
   const resetFilters = () => {
     setSearch("");
     setDepartment("All Departments");
@@ -206,6 +154,7 @@ export default function DoctorsPage() {
           <div className="mt-9 flex max-w-3xl flex-col gap-3 rounded-2xl bg-white p-3 shadow-xl sm:flex-row">
             <div className="flex flex-1 items-center gap-3 px-3">
               <Search className="shrink-0 text-slate-400" size={21} />
+
               <input
                 type="text"
                 value={search}
@@ -232,17 +181,12 @@ export default function DoctorsPage() {
       {/* Doctors Listing */}
       <section className="px-4 py-14 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          {/* Preview Notice */}
-          <p className="mb-6 rounded-xl border border-ice bg-ice/30 px-4 py-3 text-sm text-deep-slate">
-            Preview mode: These are sample listings for UI development, not
-            verified real doctors.
-          </p>
-
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2 className="text-2xl font-bold text-navy sm:text-3xl">
                 Explore Specialists
               </h2>
+
               <p className="mt-2 text-sm text-slate-500">
                 Find healthcare professionals for your needs.
               </p>
@@ -250,9 +194,7 @@ export default function DoctorsPage() {
 
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <SlidersHorizontal size={17} />
-              <span>
-                {filteredDoctors.length} specialists found
-              </span>
+              <span>{totalDoctors} specialists found</span>
             </div>
           </div>
 
@@ -260,9 +202,7 @@ export default function DoctorsPage() {
             {/* Filters Sidebar */}
             <aside className="rounded-2xl border border-slate-200 bg-white p-6">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-navy">
-                  Filters
-                </h3>
+                <h3 className="text-lg font-bold text-navy">Filters</h3>
 
                 {hasActiveFilters && (
                   <button
@@ -305,6 +245,7 @@ export default function DoctorsPage() {
 
                 <div className="flex items-center gap-2 rounded-xl border border-slate-200 px-3">
                   <MapPin size={17} className="text-slate-400" />
+
                   <input
                     type="text"
                     value={location}
@@ -358,11 +299,11 @@ export default function DoctorsPage() {
                 <p className="text-sm text-slate-500">
                   Showing{" "}
                   <span className="font-semibold text-navy">
-                    {paginatedDoctors.length}
+                    {doctors.length}
                   </span>{" "}
                   of{" "}
                   <span className="font-semibold text-navy">
-                    {filteredDoctors.length}
+                    {totalDoctors}
                   </span>{" "}
                   specialists
                 </p>
@@ -383,24 +324,64 @@ export default function DoctorsPage() {
                 </select>
               </div>
 
-              {/* Doctor Cards */}
-              {paginatedDoctors.length > 0 ? (
+              {/* Loading */}
+              {loading ? (
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-20">
+                  <Loader2 size={32} className="animate-spin text-coral" />
+                  <p className="mt-4 text-sm text-slate-500">
+                    Loading specialists...
+                  </p>
+                </div>
+              ) : error ? (
+                /* Error */
+                <div className="rounded-2xl border border-red-200 bg-white px-6 py-16 text-center">
+                  <h3 className="text-lg font-bold text-navy">
+                    Unable to load specialists
+                  </h3>
+
+                  <p className="mt-2 text-sm text-slate-500">{error}</p>
+
+                  <button
+                    type="button"
+                    onClick={fetchDoctors}
+                    className="mt-5 rounded-xl bg-navy px-5 py-3 text-sm font-semibold text-white hover:bg-deep-slate"
+                  >
+                    Try Again
+                  </button>
+                </div>
+              ) : doctors.length > 0 ? (
+                /* Doctor Cards */
                 <div className="grid gap-5 xl:grid-cols-2">
-                  {paginatedDoctors.map((doctor) => (
+                  {doctors.map((doctor) => (
                     <article
-                      key={doctor.id}
+                      key={doctor._id}
                       className="rounded-2xl border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-ice hover:shadow-xl hover:shadow-navy/5 sm:p-6"
                     >
                       <div className="flex items-start gap-4">
-                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-ice/60 text-xl font-bold text-navy">
-                          {doctor.initials}
+                        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-ice/60 text-xl font-bold text-navy">
+                          {doctor.profileImage ? (
+                            <Image
+                              src={doctor.profileImage}
+                              alt={doctor.fullName}
+                              className="h-full w-full object-cover"
+                              width={500}
+                              height={500}
+                            />
+                          ) : (
+                            doctor.fullName
+                              .split(" ")
+                              .slice(0, 2)
+                              .map((word) => word[0])
+                              .join("")
+                          )}
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="font-bold text-navy">
-                              {doctor.name}
+                              {doctor.fullName}
                             </h3>
+
                             <BadgeCheck
                               size={17}
                               className="text-emerald-500"
@@ -408,7 +389,7 @@ export default function DoctorsPage() {
                           </div>
 
                           <p className="mt-1 text-sm font-medium text-coral">
-                            {doctor.specialty}
+                            {doctor.specialization}
                           </p>
 
                           <p className="mt-1 text-xs text-slate-500">
@@ -424,9 +405,9 @@ export default function DoctorsPage() {
                             className="fill-amber-400 text-amber-400"
                           />
                           <strong className="text-navy">
-                            {doctor.rating}
+                            {doctor.averageRating || "New"}
                           </strong>
-                          ({doctor.reviews})
+                          ({doctor.totalReviews || 0} reviews)
                         </span>
 
                         <span className="flex items-center gap-1.5">
@@ -440,16 +421,18 @@ export default function DoctorsPage() {
                           <p className="text-xs text-slate-500">
                             Consultation Fee
                           </p>
+
                           <p className="mt-1 text-lg font-bold text-navy">
-                            ৳{doctor.fee}
+                            ৳{doctor.consultationFee}
                           </p>
+
                           <p className="text-xs text-slate-500">
-                            {doctor.experience} experience
+                            {doctor.experience} years experience
                           </p>
                         </div>
 
                         <Link
-                          href={`/doctors/${doctor.id}`}
+                          href={`/doctors/${doctor._id}`}
                           className="inline-flex items-center gap-2 rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white transition hover:bg-deep-slate"
                         >
                           View Profile
@@ -460,6 +443,7 @@ export default function DoctorsPage() {
                   ))}
                 </div>
               ) : (
+                /* Empty State */
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ice/50 text-navy">
                     <Search size={25} />
@@ -484,7 +468,7 @@ export default function DoctorsPage() {
               )}
 
               {/* Pagination */}
-              {filteredDoctors.length > 0 && (
+              {!loading && !error && totalDoctors > 0 && (
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
@@ -520,9 +504,7 @@ export default function DoctorsPage() {
                   <button
                     type="button"
                     onClick={() =>
-                      setCurrentPage((page) =>
-                        Math.min(totalPages, page + 1)
-                      )
+                      setCurrentPage((page) => Math.min(totalPages, page + 1))
                     }
                     disabled={currentPage === totalPages}
                     aria-label="Next page"
