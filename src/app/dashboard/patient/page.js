@@ -1,11 +1,15 @@
 
+"use client";
+
+import { useEffect, useState } from "react";
+import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
+
 import {
   CalendarDays,
   Clock3,
   CheckCircle2,
   XCircle,
-  CreditCard,
   ArrowRight,
   Stethoscope,
   ReceiptText,
@@ -14,28 +18,28 @@ import {
 const overviewCards = [
   {
     title: "Total Appointments",
-    value: "0",
+    key: "totalAppointments",
     description: "All your appointments",
     icon: CalendarDays,
     color: "bg-blue-50 text-blue-600",
   },
   {
     title: "Upcoming",
-    value: "0",
+    key: "upcoming",
     description: "Your scheduled visits",
     icon: Clock3,
     color: "bg-cyan-50 text-cyan-600",
   },
   {
     title: "Completed",
-    value: "0",
+    key: "completed",
     description: "Successfully completed",
     icon: CheckCircle2,
     color: "bg-emerald-50 text-emerald-600",
   },
   {
     title: "Cancelled",
-    value: "0",
+    key: "cancelled",
     description: "Cancelled appointments",
     icon: XCircle,
     color: "bg-rose-50 text-rose-600",
@@ -68,7 +72,154 @@ function EmptyState({ icon: Icon, title, description, action }) {
   );
 }
 
+function AppointmentCard({ appointment }) {
+  const statusStyles = {
+    Pending: "bg-amber-50 text-amber-700",
+    Confirmed: "bg-blue-50 text-blue-700",
+    "In-Progress": "bg-cyan-50 text-cyan-700",
+    Completed: "bg-emerald-50 text-emerald-700",
+    Cancelled: "bg-rose-50 text-rose-700",
+  };
+
+  const formattedDate = new Date(
+    `${appointment.date}T00:00:00`
+  ).toLocaleDateString("en-BD", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
+  return (
+    <div className="flex flex-col gap-4 rounded-xl border border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h3 className="font-semibold text-navy">
+          {appointment.doctorName}
+        </h3>
+
+        <p className="mt-1 text-sm text-slate-500">
+          {appointment.department}
+        </p>
+
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500">
+          <span className="flex items-center gap-1.5">
+            <CalendarDays size={14} />
+            {formattedDate}
+          </span>
+
+          <span className="flex items-center gap-1.5">
+            <Clock3 size={14} />
+            {appointment.startTime} - {appointment.endTime}
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-col sm:items-end">
+        <span
+          className={`rounded-full px-3 py-1 text-xs font-semibold ${
+            statusStyles[appointment.status] ||
+            "bg-slate-100 text-slate-600"
+          }`}
+        >
+          {appointment.status}
+        </span>
+
+        <p className="text-sm font-bold text-navy">
+          ৳{appointment.consultationFee}
+        </p>
+
+        <p className="text-xs text-slate-500">
+          {appointment.mode}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function PatientDashboardPage() {
+  const [summary, setSummary] = useState({
+    totalAppointments: 0,
+    upcoming: 0,
+    completed: 0,
+    cancelled: 0,
+  });
+
+  const [appointments, setAppointments] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchDashboardData() {
+      try {
+        const { data, error } = await authClient.token();
+
+        if (error || !data?.token) {
+          throw new Error("Unable to authenticate your request.");
+        }
+
+        const headers = {
+          Authorization: `Bearer ${data.token}`,
+        };
+
+        const [summaryResponse, appointmentsResponse] =
+          await Promise.all([
+            fetch(
+              `${process.env.NEXT_PUBLIC_API_URL}/api/patient/summary`,
+              { headers }
+            ),
+            fetch(
+              `${process.env.NEXT_PUBLIC_API_URL}/api/patient/appointments`,
+              { headers }
+            ),
+          ]);
+
+        const summaryResult = await summaryResponse.json();
+        const appointmentsResult = await appointmentsResponse.json();
+
+        if (!summaryResponse.ok || !summaryResult.success) {
+          throw new Error(
+            summaryResult.message || "Failed to load dashboard summary."
+          );
+        }
+
+        if (
+          !appointmentsResponse.ok ||
+          !appointmentsResult.success
+        ) {
+          throw new Error(
+            appointmentsResult.message ||
+              "Failed to load appointments."
+          );
+        }
+
+        setSummary(summaryResult.summary);
+        setAppointments(appointmentsResult.appointments || []);
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchDashboardData();
+  }, []);
+
+  const today = [
+    new Date().getFullYear(),
+    String(new Date().getMonth() + 1).padStart(2, "0"),
+    String(new Date().getDate()).padStart(2, "0"),
+  ].join("-");
+
+  const upcomingAppointments = appointments.filter(
+    (appointment) =>
+      ["Pending", "Confirmed", "In-Progress"].includes(
+        appointment.status
+      ) && appointment.date >= today
+  );
+
+  const recentAppointments = appointments.filter((appointment) =>
+    ["Completed", "Cancelled"].includes(appointment.status)
+  );
+
   return (
     <section className="min-h-screen bg-soft-white px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
@@ -98,6 +249,13 @@ export default function PatientDashboardPage() {
           </Link>
         </div>
 
+        {/* Error Message */}
+        {error && (
+          <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-600">
+            {error}
+          </div>
+        )}
+
         {/* Overview Cards */}
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {overviewCards.map((card) => {
@@ -115,7 +273,7 @@ export default function PatientDashboardPage() {
                     </p>
 
                     <h2 className="mt-3 text-3xl font-bold text-navy">
-                      {card.value}
+                      {isLoading ? "..." : summary[card.key]}
                     </h2>
                   </div>
 
@@ -148,12 +306,27 @@ export default function PatientDashboardPage() {
             <CalendarDays className="text-deep-slate" size={22} />
           </div>
 
-          <EmptyState
-            icon={CalendarDays}
-            title="No upcoming consultations"
-            description="You haven't booked any appointments yet. Find a specialist and schedule your first consultation."
-            action="Explore Specialists"
-          />
+          <div className="space-y-4 p-5 sm:p-6">
+            {isLoading ? (
+              <p className="py-8 text-center text-sm text-slate-500">
+                Loading your appointments...
+              </p>
+            ) : upcomingAppointments.length > 0 ? (
+              upcomingAppointments.map((appointment) => (
+                <AppointmentCard
+                  key={appointment._id}
+                  appointment={appointment}
+                />
+              ))
+            ) : (
+              <EmptyState
+                icon={CalendarDays}
+                title="No upcoming consultations"
+                description="You haven't booked any upcoming appointments yet. Find a specialist and schedule your consultation."
+                action="Explore Specialists"
+              />
+            )}
+          </div>
         </div>
 
         {/* Recent Appointments */}
@@ -168,11 +341,26 @@ export default function PatientDashboardPage() {
             </p>
           </div>
 
-          <EmptyState
-            icon={Stethoscope}
-            title="No appointment history"
-            description="Your completed and cancelled appointments will appear here."
-          />
+          <div className="space-y-4 p-5 sm:p-6">
+            {isLoading ? (
+              <p className="py-8 text-center text-sm text-slate-500">
+                Loading appointment history...
+              </p>
+            ) : recentAppointments.length > 0 ? (
+              recentAppointments.map((appointment) => (
+                <AppointmentCard
+                  key={appointment._id}
+                  appointment={appointment}
+                />
+              ))
+            ) : (
+              <EmptyState
+                icon={Stethoscope}
+                title="No appointment history"
+                description="Your completed and cancelled appointments will appear here."
+              />
+            )}
+          </div>
         </div>
 
         {/* Payment History */}
@@ -190,7 +378,7 @@ export default function PatientDashboardPage() {
           <EmptyState
             icon={ReceiptText}
             title="No payment records"
-            description="Your payment transactions and downloadable receipts will appear here after booking."
+            description="Your payment transactions and downloadable receipts will appear here after payment integration."
           />
         </div>
 
