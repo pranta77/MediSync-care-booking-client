@@ -34,7 +34,7 @@ export default function CancelPaymentContent() {
 
           {appointmentId && (
             <Link
-              href="/dashboard"
+             href="/dashboard/patient"
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-navy transition hover:bg-slate-50"
             >
               <RefreshCw size={17} />

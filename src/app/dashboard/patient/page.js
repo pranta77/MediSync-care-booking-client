@@ -108,7 +108,9 @@ function AppointmentCard({
   });
 
   const canCancel =
-    appointment.status === "Pending" && appointment.date >= getTodayDate();
+  appointment.status === "Pending" &&
+  appointment.date >= getTodayDate() &&
+  appointment.paymentStatus !== "Paid";
 
   const canPay =
     appointment.status === "Pending" && appointment.paymentStatus === "Unpaid";

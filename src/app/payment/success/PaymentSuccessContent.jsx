@@ -98,7 +98,7 @@ export default function PaymentSuccessContent() {
 
         {status !== "verifying" && (
           <Link
-            href="/dashboard"
+            href="/dashboard/patient"
             className="mt-8 inline-flex items-center justify-center rounded-xl bg-navy px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
           >
             Go to Dashboard
