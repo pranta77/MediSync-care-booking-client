@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -89,6 +88,8 @@ function AppointmentCard({
   appointment,
   onCancel,
   isCancelling,
+  onPay,
+  isPaying,
 }) {
   const statusStyles = {
     Pending: "bg-amber-50 text-amber-700",
@@ -99,7 +100,7 @@ function AppointmentCard({
   };
 
   const formattedDate = new Date(
-    `${appointment.date}T00:00:00`
+    `${appointment.date}T00:00:00`,
   ).toLocaleDateString("en-BD", {
     day: "numeric",
     month: "short",
@@ -107,19 +108,17 @@ function AppointmentCard({
   });
 
   const canCancel =
-    appointment.status === "Pending" &&
-    appointment.date >= getTodayDate();
+    appointment.status === "Pending" && appointment.date >= getTodayDate();
+
+  const canPay =
+    appointment.status === "Pending" && appointment.paymentStatus === "Unpaid";
 
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h3 className="font-semibold text-navy">
-          {appointment.doctorName}
-        </h3>
+        <h3 className="font-semibold text-navy">{appointment.doctorName}</h3>
 
-        <p className="mt-1 text-sm text-slate-500">
-          {appointment.department}
-        </p>
+        <p className="mt-1 text-sm text-slate-500">{appointment.department}</p>
 
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500">
           <span className="flex items-center gap-1.5">
@@ -137,8 +136,7 @@ function AppointmentCard({
       <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-col sm:items-end">
         <span
           className={`rounded-full px-3 py-1 text-xs font-semibold ${
-            statusStyles[appointment.status] ||
-            "bg-slate-100 text-slate-600"
+            statusStyles[appointment.status] || "bg-slate-100 text-slate-600"
           }`}
         >
           {appointment.status}
@@ -147,10 +145,30 @@ function AppointmentCard({
         <p className="text-sm font-bold text-navy">
           ৳{appointment.consultationFee}
         </p>
+        {appointment.paymentStatus && (
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              appointment.paymentStatus === "Paid"
+                ? "bg-emerald-50 text-emerald-700"
+                : "bg-amber-50 text-amber-700"
+            }`}
+          >
+            {appointment.paymentStatus}
+          </span>
+        )}
 
-        <p className="text-xs text-slate-500">
-          {appointment.mode}
-        </p>
+        {canPay && (
+          <button
+            type="button"
+            onClick={() => onPay(appointment)}
+            disabled={isPaying}
+            className="rounded-lg bg-coral px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#f05252] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isPaying ? "Processing..." : "Pay Now"}
+          </button>
+        )}
+
+        <p className="text-xs text-slate-500">{appointment.mode}</p>
 
         {canCancel && (
           <button
@@ -180,6 +198,7 @@ export default function PatientDashboardPage() {
   const [error, setError] = useState("");
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isPayingId, setIsPayingId] = useState(null);
 
   // Fetch dashboard information
   const fetchDashboardData = useCallback(async (showLoading = true) => {
@@ -198,33 +217,27 @@ export default function PatientDashboardPage() {
         Authorization: `Bearer ${data.token}`,
       };
 
-      const [summaryResponse, appointmentsResponse] =
-        await Promise.all([
-          fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/api/patient/summary`,
-            { headers }
-          ),
-          fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/api/patient/appointments`,
-            { headers }
-          ),
-        ]);
+      const [summaryResponse, appointmentsResponse] = await Promise.all([
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/patient/summary`, {
+          headers,
+        }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/patient/appointments`, {
+          headers,
+        }),
+      ]);
 
       const summaryResult = await summaryResponse.json();
       const appointmentsResult = await appointmentsResponse.json();
 
       if (!summaryResponse.ok || !summaryResult.success) {
         throw new Error(
-          summaryResult.message || "Failed to load dashboard summary."
+          summaryResult.message || "Failed to load dashboard summary.",
         );
       }
 
-      if (
-        !appointmentsResponse.ok ||
-        !appointmentsResult.success
-      ) {
+      if (!appointmentsResponse.ok || !appointmentsResult.success) {
         throw new Error(
-          appointmentsResult.message || "Failed to load appointments."
+          appointmentsResult.message || "Failed to load appointments.",
         );
       }
 
@@ -238,20 +251,20 @@ export default function PatientDashboardPage() {
   }, []);
 
   useEffect(() => {
-  let isMounted = true;
+    let isMounted = true;
 
-  const loadDashboard = async () => {
-    if (!isMounted) return;
+    const loadDashboard = async () => {
+      if (!isMounted) return;
 
-    await fetchDashboardData();
-  };
+      await fetchDashboardData();
+    };
 
-  loadDashboard();
+    loadDashboard();
 
-  return () => {
-    isMounted = false;
-  };
-}, [fetchDashboardData]);
+    return () => {
+      isMounted = false;
+    };
+  }, [fetchDashboardData]);
 
   // Cancel appointment
   const handleCancelAppointment = async () => {
@@ -273,15 +286,13 @@ export default function PatientDashboardPage() {
           headers: {
             Authorization: `Bearer ${data.token}`,
           },
-        }
+        },
       );
 
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || "Failed to cancel appointment."
-        );
+        throw new Error(result.message || "Failed to cancel appointment.");
       }
 
       toast.success("Appointment cancelled successfully!");
@@ -295,30 +306,62 @@ export default function PatientDashboardPage() {
       setIsCancelling(false);
     }
   };
+  const handlePayment = async (appointment) => {
+    try {
+      setIsPayingId(appointment._id);
+
+      const { data, error } = await authClient.token();
+
+      if (error || !data?.token) {
+        throw new Error("Unable to authenticate your request.");
+      }
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/payments/create-checkout-session`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${data.token}`,
+          },
+          body: JSON.stringify({
+            appointmentId: appointment._id,
+          }),
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to create payment session.");
+      }
+
+      window.location.href = result.checkoutUrl;
+    } catch (error) {
+      toast.error(error.message);
+      setIsPayingId(null);
+    }
+  };
 
   const today = getTodayDate();
 
   const upcomingAppointments = appointments.filter(
     (appointment) =>
-      ["Pending", "Confirmed", "In-Progress"].includes(
-        appointment.status
-      ) && appointment.date >= today
+      ["Pending", "Confirmed", "In-Progress"].includes(appointment.status) &&
+      appointment.date >= today,
   );
 
   const recentAppointments = appointments.filter((appointment) =>
-    ["Completed", "Cancelled"].includes(appointment.status)
+    ["Completed", "Cancelled"].includes(appointment.status),
   );
 
   return (
     <section className="min-h-screen bg-soft-white px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-
         {/* Dashboard Heading */}
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <p className="text-sm font-semibold text-coral">
-              PATIENT PORTAL
-            </p>
+            <p className="text-sm font-semibold text-coral">PATIENT PORTAL</p>
 
             <h1 className="mt-2 text-2xl font-bold text-navy sm:text-3xl">
               Patient Dashboard
@@ -407,6 +450,8 @@ export default function PatientDashboardPage() {
                   appointment={appointment}
                   onCancel={setSelectedAppointment}
                   isCancelling={isCancelling}
+                  onPay={handlePayment}
+                  isPaying={isPayingId === appointment._id}
                 />
               ))
             ) : (
@@ -457,9 +502,7 @@ export default function PatientDashboardPage() {
         {/* Payment History */}
         <div className="mt-8 rounded-2xl border border-slate-100 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-5 py-5 sm:px-6">
-            <h2 className="font-bold text-navy sm:text-lg">
-              Payment History
-            </h2>
+            <h2 className="font-bold text-navy sm:text-lg">Payment History</h2>
 
             <p className="mt-1 text-xs text-slate-500 sm:text-sm">
               Track your consultation payments and receipts.
@@ -472,7 +515,6 @@ export default function PatientDashboardPage() {
             description="Your payment transactions and downloadable receipts will appear here after payment integration."
           />
         </div>
-
       </div>
 
       {/* Cancellation Confirmation Dialog */}
