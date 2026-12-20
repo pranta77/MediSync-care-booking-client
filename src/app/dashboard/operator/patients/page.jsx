@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -49,8 +48,7 @@ const formatDate = (date) =>
     year: "numeric",
   });
 
-const formatFee = (fee) =>
-  `৳${Number(fee || 0).toLocaleString("en-BD")}`;
+const formatFee = (fee) => `৳${Number(fee || 0).toLocaleString("en-BD")}`;
 
 export default function OperatorPatientsPage() {
   const [appointments, setAppointments] = useState([]);
@@ -61,6 +59,9 @@ export default function OperatorPatientsPage() {
 
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [modal, setModal] = useState("");
+
+  const [medicalRecords, setMedicalRecords] = useState([]);
+  const [isLoadingRecords, setIsLoadingRecords] = useState(false);
 
   const [consultationNotes, setConsultationNotes] = useState("");
   const [diagnosis, setDiagnosis] = useState("");
@@ -172,6 +173,26 @@ export default function OperatorPatientsPage() {
     return result;
   };
 
+  // Add this function below
+  const openMedicalRecords = async (appointment) => {
+    setSelectedAppointment(appointment);
+    setMedicalRecords([]);
+    setModal("medical-records");
+    setIsLoadingRecords(true);
+
+    try {
+      const result = await apiRequest(
+        `/api/operator/appointments/${appointment._id}/medical-records`,
+      );
+
+      setMedicalRecords(result.medicalRecords || []);
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setIsLoadingRecords(false);
+    }
+  };
+
   const updateAttendance = async (appointment, attendanceStatus) => {
     setActionLoading(appointment._id);
 
@@ -181,7 +202,7 @@ export default function OperatorPatientsPage() {
         {
           method: "PATCH",
           body: JSON.stringify({ attendanceStatus }),
-        }
+        },
       );
 
       toast.success(`Attendance marked ${attendanceStatus}.`);
@@ -197,13 +218,10 @@ export default function OperatorPatientsPage() {
     setActionLoading(appointment._id);
 
     try {
-      await apiRequest(
-        `/api/operator/appointments/${appointment._id}/status`,
-        {
-          method: "PATCH",
-          body: JSON.stringify({ status }),
-        }
-      );
+      await apiRequest(`/api/operator/appointments/${appointment._id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
 
       toast.success(`Appointment marked ${status}.`);
       await fetchAppointments();
@@ -235,7 +253,7 @@ export default function OperatorPatientsPage() {
           body: JSON.stringify({
             consultationNotes: consultationNotes.trim(),
           }),
-        }
+        },
       );
 
       toast.success("Consultation notes saved.");
@@ -259,8 +277,8 @@ export default function OperatorPatientsPage() {
   const updateMedicine = (index, field, value) => {
     setMedicines((previous) =>
       previous.map((medicine, i) =>
-        i === index ? { ...medicine, [field]: value } : medicine
-      )
+        i === index ? { ...medicine, [field]: value } : medicine,
+      ),
     );
   };
 
@@ -285,7 +303,7 @@ export default function OperatorPatientsPage() {
         !medicine.name.trim() ||
         !medicine.dosage.trim() ||
         !medicine.frequency.trim() ||
-        !medicine.duration.trim()
+        !medicine.duration.trim(),
     );
 
     if (hasEmptyMedicine) {
@@ -304,7 +322,7 @@ export default function OperatorPatientsPage() {
             medicines,
             instructions,
           }),
-        }
+        },
       );
 
       toast.success("Digital prescription created.");
@@ -439,25 +457,21 @@ export default function OperatorPatientsPage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {[
-                "All",
-                "Pending",
-                "In-Progress",
-                "Completed",
-                "Cancelled",
-              ].map((filter) => (
-                <button
-                  key={filter}
-                  onClick={() => setActiveFilter(filter)}
-                  className={`rounded-xl px-3 py-2.5 text-xs font-semibold transition sm:text-sm ${
-                    activeFilter === filter
-                      ? "bg-navy text-white"
-                      : "bg-soft-white text-deep-slate/70 hover:bg-ice/50"
-                  }`}
-                >
-                  {filter}
-                </button>
-              ))}
+              {["All", "Pending", "In-Progress", "Completed", "Cancelled"].map(
+                (filter) => (
+                  <button
+                    key={filter}
+                    onClick={() => setActiveFilter(filter)}
+                    className={`rounded-xl px-3 py-2.5 text-xs font-semibold transition sm:text-sm ${
+                      activeFilter === filter
+                        ? "bg-navy text-white"
+                        : "bg-soft-white text-deep-slate/70 hover:bg-ice/50"
+                    }`}
+                  >
+                    {filter}
+                  </button>
+                ),
+              )}
             </div>
           </div>
         </div>
@@ -488,7 +502,10 @@ export default function OperatorPatientsPage() {
                 appointment.patient?.email || appointment.patientEmail;
 
               return (
-                <div key={appointment._id} className="p-5 transition hover:bg-soft-white/70">
+                <div
+                  key={appointment._id}
+                  className="p-5 transition hover:bg-soft-white/70"
+                >
                   <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-start">
                     {/* Patient information */}
                     <div className="flex min-w-0 gap-3">
@@ -590,7 +607,7 @@ export default function OperatorPatientsPage() {
                     )}
 
                     {["Pending", "In-Progress", "Completed"].includes(
-                      appointment.status
+                      appointment.status,
                     ) && (
                       <div className="relative">
                         <select
@@ -641,6 +658,13 @@ export default function OperatorPatientsPage() {
                             Download Notes
                           </button>
                         )}
+                        <button
+                          onClick={() => openMedicalRecords(appointment)}
+                          className="flex items-center gap-2 rounded-lg border border-[#BFE8F5] bg-[#BFE8F5]/30 px-3 py-2 text-xs font-semibold text-[#101B35] transition hover:bg-[#BFE8F5]/60"
+                        >
+                          <FileText size={14} />
+                          Medical Records
+                        </button>
                       </>
                     )}
                   </div>
@@ -829,6 +853,92 @@ export default function OperatorPatientsPage() {
                 className="rounded-xl bg-[#FF6B6B] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#f05252] disabled:opacity-50"
               >
                 {actionLoading ? "Creating..." : "Create Prescription"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+            {/* Medical Records Modal */}
+      {modal === "medical-records" && selectedAppointment && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy/65 p-4">
+          <div className="my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7">
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="mb-2 inline-flex rounded-lg bg-[#BFE8F5]/50 p-2 text-navy">
+                  <Activity size={20} />
+                </div>
+                <h2 className="text-xl font-bold">Patient Medical Records</h2>
+                <p className="mt-1 text-sm text-[#263653]/60">
+                  {selectedAppointment.patient?.name || "Patient"}
+                </p>
+              </div>
+
+              <button
+                onClick={closeModal}
+                className="rounded-lg p-2 text-[#263653]/60 hover:bg-[#F5F8FC]"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {isLoadingRecords ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className="animate-spin text-navy" size={28} />
+              </div>
+            ) : medicalRecords.length === 0 ? (
+              <div className="py-12 text-center">
+                <FileText size={36} className="mx-auto text-[#263653]/30" />
+                <p className="mt-3 text-sm text-[#263653]/60">
+                  No medical history or symptom logs available for this patient.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-6 space-y-5">
+                {medicalRecords.map((record) => (
+                  <div
+                    key={record._id}
+                    className="rounded-xl border border-[#263653]/10 bg-[#F5F8FC] p-4 sm:p-5"
+                  >
+                    <p className="mb-4 text-xs text-[#263653]/50">
+                      Recorded:{" "}
+                      {new Date(record.createdAt).toLocaleDateString("en-BD")}
+                    </p>
+
+                    {[
+                      ["Medical Conditions", record.medicalConditions],
+                      ["Allergies", record.allergies],
+                      ["Current Medications", record.currentMedications],
+                      ["Previous Surgeries", record.previousSurgeries],
+                    ].map(([label, items]) => (
+                      <div key={label} className="mb-4">
+                        <h3 className="text-sm font-semibold text-[#101B35]">
+                          {label}
+                        </h3>
+                        <p className="mt-1 text-sm text-[#263653]/70">
+                          {items?.length ? items.join(", ") : "None reported"}
+                        </p>
+                      </div>
+                    ))}
+
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#101B35]">
+                        Symptoms
+                      </h3>
+                      <p className="mt-1 whitespace-pre-wrap text-sm text-[#263653]/70">
+                        {record.symptoms || "No symptoms reported"}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-6 flex justify-end">
+              <button
+                onClick={closeModal}
+                className="rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#263653]"
+              >
+                Close
               </button>
             </div>
           </div>
