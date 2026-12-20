@@ -15,6 +15,7 @@ import {
   ReceiptText,
   AlertTriangle,
   Loader2,
+  Download,
 } from "lucide-react";
 
 const overviewCards = [
@@ -108,9 +109,9 @@ function AppointmentCard({
   });
 
   const canCancel =
-  appointment.status === "Pending" &&
-  appointment.date >= getTodayDate() &&
-  appointment.paymentStatus !== "Paid";
+    appointment.status === "Pending" &&
+    appointment.date >= getTodayDate() &&
+    appointment.paymentStatus !== "Paid";
 
   const canPay =
     appointment.status === "Pending" && appointment.paymentStatus === "Unpaid";
@@ -201,6 +202,8 @@ export default function PatientDashboardPage() {
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [isPayingId, setIsPayingId] = useState(null);
+  const [payments, setPayments] = useState([]);
+  const [isPaymentsLoading, setIsPaymentsLoading] = useState(true);
 
   // Fetch dashboard information
   const fetchDashboardData = useCallback(async (showLoading = true) => {
@@ -219,17 +222,22 @@ export default function PatientDashboardPage() {
         Authorization: `Bearer ${data.token}`,
       };
 
-      const [summaryResponse, appointmentsResponse] = await Promise.all([
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/patient/summary`, {
-          headers,
-        }),
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/patient/appointments`, {
-          headers,
-        }),
-      ]);
+      const [summaryResponse, appointmentsResponse, paymentsResponse] =
+        await Promise.all([
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/patient/summary`, {
+            headers,
+          }),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/patient/appointments`, {
+            headers,
+          }),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/payments/history`, {
+            headers,
+          }),
+        ]);
 
       const summaryResult = await summaryResponse.json();
       const appointmentsResult = await appointmentsResponse.json();
+      const paymentsResult = await paymentsResponse.json();
 
       if (!summaryResponse.ok || !summaryResult.success) {
         throw new Error(
@@ -243,12 +251,20 @@ export default function PatientDashboardPage() {
         );
       }
 
+      if (!paymentsResponse.ok || !paymentsResult.success) {
+        throw new Error(
+          paymentsResult.message || "Failed to load payment history.",
+        );
+      }
+
       setSummary(summaryResult.summary);
       setAppointments(appointmentsResult.appointments || []);
+      setPayments(paymentsResult.payments || []);
     } catch (error) {
       setError(error.message);
     } finally {
       if (showLoading) setIsLoading(false);
+      setIsPaymentsLoading(false);
     }
   }, []);
 
@@ -344,7 +360,33 @@ export default function PatientDashboardPage() {
       setIsPayingId(null);
     }
   };
+  const handleDownloadReceipt = (payment) => {
+    const receipt = `
+MediSync - Payment Receipt
+--------------------------
+Transaction ID: ${payment.transactionId}
+Booking Reference: ${payment.bookingReference}
+Amount: ${payment.currency} ${payment.amount}
+Payment Status: ${payment.paymentStatus}
+Payment Date: ${new Date(payment.timestamp).toLocaleString()}
+Paid At: ${
+      payment.paidAt ? new Date(payment.paidAt).toLocaleString() : "Not paid"
+    }
+Payment Intent: ${payment.paymentIntentId || "N/A"}
+--------------------------
+Thank you for using MediSync.
+`;
 
+    const blob = new Blob([receipt], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `MediSync-Receipt-${payment._id}.txt`;
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const today = getTodayDate();
 
   const upcomingAppointments = appointments.filter(
@@ -504,18 +546,76 @@ export default function PatientDashboardPage() {
         {/* Payment History */}
         <div className="mt-8 rounded-2xl border border-slate-100 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-5 py-5 sm:px-6">
-            <h2 className="font-bold text-navy sm:text-lg">Payment History</h2>
-
+            <h2 className="font-bold text-[#101B35] sm:text-lg">
+              Payment History
+            </h2>
             <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-              Track your consultation payments and receipts.
+              Track your consultation payments and download receipts.
             </p>
           </div>
 
-          <EmptyState
-            icon={ReceiptText}
-            title="No payment records"
-            description="Your payment transactions and downloadable receipts will appear here after payment integration."
-          />
+          <div className="p-5 sm:p-6">
+            {isPaymentsLoading ? (
+              <div className="flex justify-center py-10">
+                <Loader2 className="animate-spin text-[#101B35]" size={28} />
+              </div>
+            ) : payments.length === 0 ? (
+              <EmptyState
+                icon={ReceiptText}
+                title="No payment records"
+                description="Your payment transactions will appear here after booking a consultation."
+              />
+            ) : (
+              <div className="space-y-4">
+                {payments.map((payment) => (
+                  <div
+                    key={payment._id}
+                    className="flex flex-col gap-4 rounded-xl border border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-[#101B35]">
+                          ৳{Number(payment.amount).toLocaleString("en-BD")}
+                        </span>
+
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                            payment.paymentStatus === "Paid"
+                              ? "bg-green-100 text-green-700"
+                              : "bg-orange-100 text-orange-700"
+                          }`}
+                        >
+                          {payment.paymentStatus}
+                        </span>
+                      </div>
+
+                      <p className="mt-2 break-all text-xs text-slate-500">
+                        Transaction: {payment.transactionId}
+                      </p>
+
+                      <p className="mt-1 text-xs text-slate-500">
+                        Date: {new Date(payment.timestamp).toLocaleString()}
+                      </p>
+
+                      <p className="mt-1 text-xs text-slate-500">
+                        Booking ID: {payment.bookingReference}
+                      </p>
+                    </div>
+
+                    {payment.paymentStatus === "Paid" && (
+                      <button
+                        onClick={() => handleDownloadReceipt(payment)}
+                        className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#101B35] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#263653]"
+                      >
+                        <Download size={16} />
+                        Download Receipt
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
