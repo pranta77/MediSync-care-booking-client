@@ -33,6 +33,19 @@ const trustFeatures = [
   },
 ];
 
+const trustMetrics = [
+  {
+    value: "10,000+",
+    label: "Consultations",
+    description: "Illustrative demo figure",
+  },
+  {
+    value: "98.4%",
+    label: "Patient Satisfaction",
+    description: "Illustrative demo figure",
+  },
+];
+
 export default function TrustMetrics() {
   return (
     <section className="bg-soft-white px-4 py-20 sm:px-6 lg:px-8">
@@ -108,6 +121,37 @@ export default function TrustMetrics() {
                 </div>
               );
             })}
+          </div>
+        </div>
+
+        {/* Trust Metrics Banner */}
+        <div className="mt-16 rounded-3xl bg-navy px-6 py-10 sm:px-10 sm:py-12">
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="text-sm font-semibold uppercase tracking-widest text-ice">
+              MediSync at a Glance
+            </span>
+
+            <h2 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
+              Making Healthcare More Accessible
+            </h2>
+          </div>
+
+          <div className="mx-auto mt-10 grid max-w-3xl gap-8 sm:grid-cols-2">
+            {trustMetrics.map((metric) => (
+              <div key={metric.label} className="text-center">
+                <p className="text-4xl font-bold text-ice sm:text-5xl">
+                  {metric.value}
+                </p>
+
+                <h3 className="mt-3 text-lg font-semibold text-white">
+                  {metric.label}
+                </h3>
+
+                <p className="mt-2 text-xs text-slate-400">
+                  {metric.description}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </div>

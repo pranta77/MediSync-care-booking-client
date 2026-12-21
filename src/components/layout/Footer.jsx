@@ -30,8 +30,6 @@ const footerLinks = [
     links: [
       { name: "Contact Us", href: "/contact" },
       { name: "About MediSync", href: "/about" },
-      { name: "Privacy Policy", href: "/privacy" },
-      { name: "Terms & Conditions", href: "/terms" },
     ],
   },
 ];
