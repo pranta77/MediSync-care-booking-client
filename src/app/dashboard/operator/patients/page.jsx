@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import Image from "next/image";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -511,9 +512,11 @@ export default function OperatorPatientsPage() {
                     <div className="flex min-w-0 gap-3">
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ice/60 text-navy">
                         {appointment.patient?.image ? (
-                          <img
+                          <Image
                             src={appointment.patient.image}
                             alt={patientName}
+                            width={200}
+                            height={200}
                             className="h-12 w-12 rounded-full object-cover"
                           />
                         ) : (
@@ -652,7 +655,7 @@ export default function OperatorPatientsPage() {
                         {appointment.consultationNotes && (
                           <button
                             onClick={() => downloadNotes(appointment)}
-                            className="flex items-center gap-2 rounded-lg border border-[#263653]/15 px-3 py-2 text-xs font-semibold text-[#263653] transition hover:bg-[#F5F8FC]"
+                            className="flex items-center gap-2 rounded-lg border border-deep-slate/15 px-3 py-2 text-xs font-semibold text-deep-slate transition hover:bg-soft-white"
                           >
                             <Download size={14} />
                             Download Notes
@@ -660,7 +663,7 @@ export default function OperatorPatientsPage() {
                         )}
                         <button
                           onClick={() => openMedicalRecords(appointment)}
-                          className="flex items-center gap-2 rounded-lg border border-[#BFE8F5] bg-[#BFE8F5]/30 px-3 py-2 text-xs font-semibold text-[#101B35] transition hover:bg-[#BFE8F5]/60"
+                          className="flex items-center gap-2 rounded-lg border border-ice bg-ice/30 px-3 py-2 text-xs font-semibold text-navy transition hover:bg-ice/60"
                         >
                           <FileText size={14} />
                           Medical Records
@@ -675,7 +678,7 @@ export default function OperatorPatientsPage() {
         )}
 
         {!loading && filteredAppointments.length > 0 && (
-          <div className="border-t border-[#263653]/10 bg-[#F5F8FC]/70 px-5 py-4 text-sm text-[#263653]/60">
+          <div className="border-t border-deep-slate/10 bg-soft-white/70 px-5 py-4 text-sm text-deep-slate/60">
             Showing {filteredAppointments.length} of {appointments.length}{" "}
             appointments
           </div>
@@ -688,18 +691,18 @@ export default function OperatorPatientsPage() {
           <div className="w-full max-w-xl rounded-2xl bg-white p-5 shadow-2xl sm:p-7">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="mb-2 inline-flex rounded-lg bg-[#BFE8F5]/50 p-2 text-navy">
+                <div className="mb-2 inline-flex rounded-lg bg-ice/50 p-2 text-navy">
                   <FileText size={20} />
                 </div>
                 <h2 className="text-xl font-bold">Consultation Notes</h2>
-                <p className="mt-1 text-sm text-[#263653]/60">
+                <p className="mt-1 text-sm text-deep-slate/60">
                   {selectedAppointment.patient?.name || "Patient"}
                 </p>
               </div>
 
               <button
                 onClick={closeModal}
-                className="rounded-lg p-2 text-[#263653]/60 hover:bg-[#F5F8FC]"
+                className="rounded-lg p-2 text-deep-slate/60 hover:bg-soft-white"
               >
                 <X size={20} />
               </button>
@@ -710,13 +713,13 @@ export default function OperatorPatientsPage() {
               value={consultationNotes}
               onChange={(event) => setConsultationNotes(event.target.value)}
               placeholder="Write consultation findings, advice, and follow-up instructions..."
-              className="mt-6 w-full resize-y rounded-xl border border-[#263653]/15 bg-[#F5F8FC] p-4 text-sm outline-none transition focus:border-[#BFE8F5] focus:ring-2 focus:ring-[#BFE8F5]/40"
+              className="mt-6 w-full resize-y rounded-xl border border-deep-slate/15 bg-soft-white p-4 text-sm outline-none transition focus:border-ice focus:ring-2 focus:ring-ice/40"
             />
 
             <div className="mt-5 flex justify-end gap-3">
               <button
                 onClick={closeModal}
-                className="rounded-xl border border-[#263653]/15 px-5 py-2.5 text-sm font-semibold"
+                className="rounded-xl border border-deep-slate/15 px-5 py-2.5 text-sm font-semibold"
               >
                 Cancel
               </button>
@@ -724,7 +727,7 @@ export default function OperatorPatientsPage() {
               <button
                 onClick={saveNotes}
                 disabled={!!actionLoading}
-                className="rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#263653] disabled:opacity-50"
+                className="rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-deep-slate disabled:opacity-50"
               >
                 {actionLoading ? "Saving..." : "Save Notes"}
               </button>
@@ -739,18 +742,18 @@ export default function OperatorPatientsPage() {
           <div className="my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="mb-2 inline-flex rounded-lg bg-[#BFE8F5]/50 p-2 text-navy">
+                <div className="mb-2 inline-flex rounded-lg bg-ice/50 p-2 text-navy">
                   <Pill size={20} />
                 </div>
                 <h2 className="text-xl font-bold">Digital Prescription</h2>
-                <p className="mt-1 text-sm text-[#263653]/60">
+                <p className="mt-1 text-sm text-deep-slate/60">
                   Patient: {selectedAppointment.patient?.name || "Patient"}
                 </p>
               </div>
 
               <button
                 onClick={closeModal}
-                className="rounded-lg p-2 text-[#263653]/60 hover:bg-[#F5F8FC]"
+                className="rounded-lg p-2 text-deep-slate/60 hover:bg-soft-white"
               >
                 <X size={20} />
               </button>
@@ -764,7 +767,7 @@ export default function OperatorPatientsPage() {
                 value={diagnosis}
                 onChange={(event) => setDiagnosis(event.target.value)}
                 placeholder="Enter diagnosis"
-                className="w-full rounded-xl border border-[#263653]/15 bg-[#F5F8FC] px-4 py-3 text-sm outline-none focus:border-[#BFE8F5]"
+                className="w-full rounded-xl border border-deep-slate/15 bg-soft-white px-4 py-3 text-sm outline-none focus:border-ice"
               />
             </div>
 
@@ -773,7 +776,7 @@ export default function OperatorPatientsPage() {
                 <h3 className="font-bold">Medicines</h3>
                 <button
                   onClick={addMedicine}
-                  className="flex items-center gap-1 rounded-lg bg-[#BFE8F5]/50 px-3 py-2 text-xs font-semibold text-navy hover:bg-[#BFE8F5]"
+                  className="flex items-center gap-1 rounded-lg bg-ice/50 px-3 py-2 text-xs font-semibold text-navy hover:bg-ice"
                 >
                   <Plus size={15} />
                   Add Medicine
@@ -783,7 +786,7 @@ export default function OperatorPatientsPage() {
               {medicines.map((medicine, index) => (
                 <div
                   key={index}
-                  className="rounded-xl border border-[#263653]/10 bg-[#F5F8FC] p-4"
+                  className="rounded-xl border border-deep-slate10 bg-soft-white p-4"
                 >
                   <div className="mb-3 flex items-center justify-between">
                     <span className="text-sm font-bold">
@@ -808,7 +811,7 @@ export default function OperatorPatientsPage() {
                       ["duration", "Duration", "3 days"],
                     ].map(([field, label, placeholder]) => (
                       <div key={field}>
-                        <label className="mb-1.5 block text-xs font-medium text-[#263653]/70">
+                        <label className="mb-1.5 block text-xs font-medium text-deep-slate/70">
                           {label}
                         </label>
                         <input
@@ -817,7 +820,7 @@ export default function OperatorPatientsPage() {
                             updateMedicine(index, field, event.target.value)
                           }
                           placeholder={placeholder}
-                          className="w-full rounded-lg border border-[#263653]/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#BFE8F5]"
+                          className="w-full rounded-lg border border-deep-slate/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-ice"
                         />
                       </div>
                     ))}
@@ -835,14 +838,14 @@ export default function OperatorPatientsPage() {
                 value={instructions}
                 onChange={(event) => setInstructions(event.target.value)}
                 placeholder="Diet, rest, follow-up, or other instructions..."
-                className="w-full resize-y rounded-xl border border-[#263653]/15 bg-[#F5F8FC] p-4 text-sm outline-none focus:border-[#BFE8F5]"
+                className="w-full resize-y rounded-xl border border-deep-slate/15 bg-soft-white p-4 text-sm outline-none focus:border-ice"
               />
             </div>
 
             <div className="mt-6 flex justify-end gap-3">
               <button
                 onClick={closeModal}
-                className="rounded-xl border border-[#263653]/15 px-5 py-2.5 text-sm font-semibold"
+                className="rounded-xl border border-deep-slate/15 px-5 py-2.5 text-sm font-semibold"
               >
                 Cancel
               </button>
@@ -850,7 +853,7 @@ export default function OperatorPatientsPage() {
               <button
                 onClick={createPrescription}
                 disabled={!!actionLoading}
-                className="rounded-xl bg-[#FF6B6B] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#f05252] disabled:opacity-50"
+                className="rounded-xl bg-coral px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#f05252] disabled:opacity-50"
               >
                 {actionLoading ? "Creating..." : "Create Prescription"}
               </button>
@@ -864,18 +867,18 @@ export default function OperatorPatientsPage() {
           <div className="my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7">
             <div className="flex items-start justify-between">
               <div>
-                <div className="mb-2 inline-flex rounded-lg bg-[#BFE8F5]/50 p-2 text-navy">
+                <div className="mb-2 inline-flex rounded-lg bg-ice/50 p-2 text-navy">
                   <Activity size={20} />
                 </div>
                 <h2 className="text-xl font-bold">Patient Medical Records</h2>
-                <p className="mt-1 text-sm text-[#263653]/60">
+                <p className="mt-1 text-sm text-deep-slate/60">
                   {selectedAppointment.patient?.name || "Patient"}
                 </p>
               </div>
 
               <button
                 onClick={closeModal}
-                className="rounded-lg p-2 text-[#263653]/60 hover:bg-[#F5F8FC]"
+                className="rounded-lg p-2 text-deep-slate/60 hover:bg-soft-white"
               >
                 <X size={20} />
               </button>
@@ -887,8 +890,8 @@ export default function OperatorPatientsPage() {
               </div>
             ) : medicalRecords.length === 0 ? (
               <div className="py-12 text-center">
-                <FileText size={36} className="mx-auto text-[#263653]/30" />
-                <p className="mt-3 text-sm text-[#263653]/60">
+                <FileText size={36} className="mx-auto text-deep-slate/30" />
+                <p className="mt-3 text-sm text-deep-slate/60">
                   No medical history or symptom logs available for this patient.
                 </p>
               </div>
@@ -897,9 +900,9 @@ export default function OperatorPatientsPage() {
                 {medicalRecords.map((record) => (
                   <div
                     key={record._id}
-                    className="rounded-xl border border-[#263653]/10 bg-[#F5F8FC] p-4 sm:p-5"
+                    className="rounded-xl border border-deep-slate/10 bg-soft-white p-4 sm:p-5"
                   >
-                    <p className="mb-4 text-xs text-[#263653]/50">
+                    <p className="mb-4 text-xs text-deep-slate/50">
                       Recorded:{" "}
                       {new Date(record.createdAt).toLocaleDateString("en-BD")}
                     </p>
@@ -911,20 +914,20 @@ export default function OperatorPatientsPage() {
                       ["Previous Surgeries", record.previousSurgeries],
                     ].map(([label, items]) => (
                       <div key={label} className="mb-4">
-                        <h3 className="text-sm font-semibold text-[#101B35]">
+                        <h3 className="text-sm font-semibold text-navy">
                           {label}
                         </h3>
-                        <p className="mt-1 text-sm text-[#263653]/70">
+                        <p className="mt-1 text-sm text-deep-slate/70">
                           {items?.length ? items.join(", ") : "None reported"}
                         </p>
                       </div>
                     ))}
 
                     <div>
-                      <h3 className="text-sm font-semibold text-[#101B35]">
+                      <h3 className="text-sm font-semibold text-navy">
                         Symptoms
                       </h3>
-                      <p className="mt-1 whitespace-pre-wrap text-sm text-[#263653]/70">
+                      <p className="mt-1 whitespace-pre-wrap text-sm text-deep-slate/70">
                         {record.symptoms || "No symptoms reported"}
                       </p>
                     </div>
@@ -936,7 +939,7 @@ export default function OperatorPatientsPage() {
             <div className="mt-6 flex justify-end">
               <button
                 onClick={closeModal}
-                className="rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#263653]"
+                className="rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-deep-slate"
               >
                 Close
               </button>

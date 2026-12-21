@@ -546,7 +546,7 @@ Thank you for using MediSync.
         {/* Payment History */}
         <div className="mt-8 rounded-2xl border border-slate-100 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-5 py-5 sm:px-6">
-            <h2 className="font-bold text-[#101B35] sm:text-lg">
+            <h2 className="font-bold text-navy sm:text-lg">
               Payment History
             </h2>
             <p className="mt-1 text-xs text-slate-500 sm:text-sm">
@@ -557,7 +557,7 @@ Thank you for using MediSync.
           <div className="p-5 sm:p-6">
             {isPaymentsLoading ? (
               <div className="flex justify-center py-10">
-                <Loader2 className="animate-spin text-[#101B35]" size={28} />
+                <Loader2 className="animate-spin text-navy" size={28} />
               </div>
             ) : payments.length === 0 ? (
               <EmptyState
@@ -574,7 +574,7 @@ Thank you for using MediSync.
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold text-[#101B35]">
+                        <span className="font-bold text-navy">
                           ৳{Number(payment.amount).toLocaleString("en-BD")}
                         </span>
 
@@ -605,7 +605,7 @@ Thank you for using MediSync.
                     {payment.paymentStatus === "Paid" && (
                       <button
                         onClick={() => handleDownloadReceipt(payment)}
-                        className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#101B35] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#263653]"
+                        className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-deep-slate"
                       >
                         <Download size={16} />
                         Download Receipt

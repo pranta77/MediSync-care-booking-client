@@ -45,10 +45,10 @@ export default function AuthCallbackPage() {
   }, [router]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F5F8FC]">
+    <div className="flex min-h-screen items-center justify-center bg-soft-white">
       <div className="flex flex-col items-center gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-[#101B35]" />
-        <p className="text-sm font-medium text-[#263653]">
+        <Loader2 className="h-8 w-8 animate-spin text-navy" />
+        <p className="text-sm font-medium text-deep-slate">
           Completing your sign in...
         </p>
       </div>

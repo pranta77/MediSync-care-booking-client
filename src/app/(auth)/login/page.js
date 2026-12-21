@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -80,7 +79,7 @@ export default function LoginPage() {
     try {
       const { error: googleError } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "http://localhost:3000/callback",
+        callbackURL: `${window.location.origin}/callback`,
       });
 
       if (googleError) {

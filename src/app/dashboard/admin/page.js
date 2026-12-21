@@ -108,7 +108,7 @@ export default function AdminDashboardPage() {
   if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#101B35]" />
+        <Loader2 className="h-8 w-8 animate-spin text-navy" />
       </div>
     );
   }
@@ -118,13 +118,13 @@ export default function AdminDashboardPage() {
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="text-sm font-semibold text-[#FF6B6B]">
+          <p className="text-sm font-semibold text-coral">
             ADMINISTRATION
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-[#101B35] sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold text-navy sm:text-3xl">
             Admin Overview
           </h1>
-          <p className="mt-2 text-sm text-[#263653]">
+          <p className="mt-2 text-sm text-deep-slate">
             Monitor your MediSync healthcare platform.
           </p>
         </div>
@@ -132,7 +132,7 @@ export default function AdminDashboardPage() {
         <button
           onClick={handleRefresh}
           disabled={isRefreshing}
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#101B35] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#263653] disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white transition hover:bg-deep-slate disabled:opacity-60"
         >
           <RefreshCw
             size={16}
@@ -144,8 +144,8 @@ export default function AdminDashboardPage() {
 
       {/* Error Message */}
       {error && (
-        <div className="flex items-center gap-3 rounded-xl border border-[#FF6B6B]/30 bg-[#FF6B6B]/10 p-4 text-sm text-[#101B35]">
-          <AlertCircle size={20} className="shrink-0 text-[#FF6B6B]" />
+        <div className="flex items-center gap-3 rounded-xl border border-coral/30 bg-coral/10 p-4 text-sm text-navy">
+          <AlertCircle size={20} className="shrink-0 text-coral" />
           <span>{error}</span>
           <button
             onClick={handleRefresh}
@@ -164,22 +164,22 @@ export default function AdminDashboardPage() {
           return (
             <div
               key={stat.label}
-              className="rounded-2xl border border-[#BFE8F5] bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-ice bg-white p-5 shadow-sm"
             >
               <div className="flex items-center justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#BFE8F5]/50 text-[#101B35]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-ice/50 text-navy">
                   <Icon size={23} />
                 </div>
-                <TrendingUp size={18} className="text-[#263653]/50" />
+                <TrendingUp size={18} className="text-deep-slate/50" />
               </div>
 
-              <p className="mt-5 text-sm font-medium text-[#263653]">
+              <p className="mt-5 text-sm font-medium text-deep-slate">
                 {stat.label}
               </p>
-              <h2 className="mt-2 text-2xl font-bold text-[#101B35]">
+              <h2 className="mt-2 text-2xl font-bold text-navy">
                 {stat.value}
               </h2>
-              <p className="mt-2 text-xs text-[#263653]/70">
+              <p className="mt-2 text-xs text-deep-slate/70">
                 {stat.description}
               </p>
             </div>
@@ -188,26 +188,26 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Top Specialties */}
-      <section className="rounded-2xl border border-[#BFE8F5] bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-2xl border border-ice bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-6">
-          <h2 className="text-lg font-bold text-[#101B35]">
+          <h2 className="text-lg font-bold text-navy">
             Top Specialties
           </h2>
-          <p className="mt-1 text-sm text-[#263653]">
+          <p className="mt-1 text-sm text-deep-slate">
             Departments ranked by approved and active doctors.
           </p>
         </div>
 
         {analytics.topSpecialties.length === 0 ? (
-          <div className="rounded-xl bg-[#F5F8FC] px-4 py-10 text-center">
+          <div className="rounded-xl bg-soft-white px-4 py-10 text-center">
             <Stethoscope
               size={32}
-              className="mx-auto text-[#263653]/50"
+              className="mx-auto text-deep-slate/50"
             />
-            <p className="mt-3 font-semibold text-[#101B35]">
+            <p className="mt-3 font-semibold text-navy">
               No specialties available yet
             </p>
-            <p className="mt-1 text-sm text-[#263653]">
+            <p className="mt-1 text-sm text-deep-slate">
               Approved and active doctors will appear here.
             </p>
           </div>
@@ -216,18 +216,18 @@ export default function AdminDashboardPage() {
             {analytics.topSpecialties.map((specialty, index) => (
               <div
                 key={specialty.specialty || index}
-                className="flex items-center justify-between gap-4 rounded-xl bg-[#F5F8FC] p-4"
+                className="flex items-center justify-between gap-4 rounded-xl bg-soft-white p-4"
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#BFE8F5] text-sm font-bold text-[#101B35]">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-ice text-sm font-bold text-navy">
                     {index + 1}
                   </span>
-                  <span className="font-semibold text-[#101B35]">
+                  <span className="font-semibold text-navy">
                     {specialty.specialty || "Other"}
                   </span>
                 </div>
 
-                <span className="text-sm font-semibold text-[#263653]">
+                <span className="text-sm font-semibold text-deep-slate">
                   {specialty.totalDoctors} doctors
                 </span>
               </div>

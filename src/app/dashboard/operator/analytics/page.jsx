@@ -102,7 +102,7 @@ export default function OperatorAnalyticsPage() {
         },
         {
           label: "Total Revenue",
-          value: formatCurrency(analytics.totalRevenue),
+          value: formatCurrency(analytics.totalRevenue), 
           icon: IndianRupee,
           description: "From paid consultations",
           iconStyle: "bg-[#263653] text-white",
@@ -117,11 +117,11 @@ export default function OperatorAnalyticsPage() {
   );
 
   return (
-    <div className="min-h-screen space-y-7 bg-[#F5F8FC] p-4 text-[#101B35] sm:p-6 lg:p-8">
+    <div className="min-h-screen space-y-7 bg-soft-white p-4 text-navy sm:p-6 lg:p-8">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#FF6B6B]">
+          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-coral">
             <TrendingUp size={17} />
             Operator Dashboard
           </div>
@@ -130,7 +130,7 @@ export default function OperatorAnalyticsPage() {
             Analytics & Earnings
           </h1>
 
-          <p className="mt-2 text-sm text-[#263653]/70">
+          <p className="mt-2 text-sm text-deep-slate/70">
             Track your consultation performance and revenue.
           </p>
         </div>
@@ -138,7 +138,7 @@ export default function OperatorAnalyticsPage() {
         <button
           onClick={() => fetchAnalytics(true)}
           disabled={loading || refreshing}
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#101B35] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#263653] disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-xl bg-navy px-5 py-3 text-sm font-semibold text-white transition hover:bg-deep-slate disabled:opacity-60"
         >
           <RefreshCw
             size={16}
@@ -149,22 +149,22 @@ export default function OperatorAnalyticsPage() {
       </div>
 
       {loading ? (
-        <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-2xl border border-[#263653]/10 bg-white">
-          <RefreshCw size={30} className="animate-spin text-[#101B35]" />
-          <p className="text-sm text-[#263653]/60">
+        <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-2xl border border-deep-slate/10 bg-white">
+          <RefreshCw size={30} className="animate-spin text-navy" />
+          <p className="text-sm text-deep-slate/60">
             Loading your analytics...
           </p>
         </div>
       ) : !analytics ? (
-        <div className="rounded-2xl border border-[#263653]/10 bg-white p-10 text-center">
-          <Activity size={32} className="mx-auto text-[#FF6B6B]" />
+        <div className="rounded-2xl border border-deep-slate/10 bg-white p-10 text-center">
+          <Activity size={32} className="mx-auto text-coral" />
           <h2 className="mt-3 font-bold">Analytics unavailable</h2>
-          <p className="mt-1 text-sm text-[#263653]/60">
+          <p className="mt-1 text-sm text-deep-slate/60">
             Please refresh to try loading your analytics again.
           </p>
           <button
             onClick={() => fetchAnalytics(true)}
-            className="mt-5 rounded-xl bg-[#101B35] px-5 py-2.5 text-sm font-semibold text-white"
+            className="mt-5 rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white"
           >
             Try Again
           </button>
@@ -179,11 +179,11 @@ export default function OperatorAnalyticsPage() {
               return (
                 <div
                   key={stat.label}
-                  className="rounded-2xl border border-[#263653]/10 bg-white p-5 shadow-sm"
+                  className="rounded-2xl border border-deep-slate/10 bg-white p-5 shadow-sm"
                 >
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-[#263653]/65">
+                      <p className="text-sm font-medium text-deep-slate/65">
                         {stat.label}
                       </p>
                       <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
@@ -196,7 +196,7 @@ export default function OperatorAnalyticsPage() {
                     </div>
                   </div>
 
-                  <p className="mt-4 text-xs text-[#263653]/55">
+                  <p className="mt-4 text-xs text-deep-slate/55">
                     {stat.description}
                   </p>
                 </div>
@@ -207,29 +207,29 @@ export default function OperatorAnalyticsPage() {
           {/* Monthly Activity and Patient Feedback */}
           <div className="grid gap-6 xl:grid-cols-3">
             {/* Monthly chart */}
-            <section className="rounded-2xl border border-[#263653]/10 bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
+            <section className="rounded-2xl border border-deep-slate/10 bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
               <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 <div>
                   <h2 className="text-lg font-bold">
                     Monthly Appointment Activity
                   </h2>
-                  <p className="mt-1 text-sm text-[#263653]/60">
+                  <p className="mt-1 text-sm text-deep-slate/60">
                     Your consultation volume over time.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs font-medium text-[#263653]/60">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#FF6B6B]" />
+                <div className="flex items-center gap-2 text-xs font-medium text-deep-slate/60">
+                  <span className="h-2.5 w-2.5 rounded-full bg-coral" />
                   Appointments
                 </div>
               </div>
 
               {monthlyAppointments.length === 0 ? (
-                <div className="flex min-h-64 items-center justify-center text-sm text-[#263653]/50">
+                <div className="flex min-h-64 items-center justify-center text-sm text-deep-slate/50">
                   No monthly appointment data available yet.
                 </div>
               ) : (
-                <div className="mt-8 flex h-64 items-end gap-3 overflow-x-auto border-b border-[#263653]/10 pb-2 sm:gap-5">
+                <div className="mt-8 flex h-64 items-end gap-3 overflow-x-auto border-b border-deep-slate/10 pb-2 sm:gap-5">
                   {monthlyAppointments.map((item, index) => {
                     const count = Number(item.totalAppointments || 0);
                     const height = Math.max(
@@ -242,18 +242,18 @@ export default function OperatorAnalyticsPage() {
                         key={item.month || index}
                         className="flex h-full min-w-10 flex-1 flex-col items-center justify-end gap-2"
                       >
-                        <span className="text-xs font-bold text-[#263653]">
+                        <span className="text-xs font-bold text-deep-slate">
                           {count}
                         </span>
 
                         <div className="flex h-full w-full items-end justify-center">
                           <div
                             style={{ height: `${height}%` }}
-                            className="w-full max-w-12 rounded-t-lg bg-[#FF6B6B] transition-all duration-500 hover:bg-[#e95757]"
+                            className="w-full max-w-12 rounded-t-lg bg-coral transition-all duration-500 hover:bg-[#e95757]"
                           />
                         </div>
 
-                        <span className="whitespace-nowrap text-xs font-medium text-[#263653]/60">
+                        <span className="whitespace-nowrap text-xs font-medium text-deep-slate/60">
                           {item.month}
                         </span>
                       </div>
@@ -264,9 +264,9 @@ export default function OperatorAnalyticsPage() {
             </section>
 
             {/* Patient Feedback */}
-            <section className="rounded-2xl border border-[#263653]/10 bg-white p-5 shadow-sm sm:p-6">
+            <section className="rounded-2xl border border-deep-slate/10 bg-white p-5 shadow-sm sm:p-6">
               <div className="flex items-center gap-2">
-                <div className="rounded-xl bg-[#BFE8F5]/60 p-2.5 text-[#101B35]">
+                <div className="rounded-xl bg-ice/60 p-2.5 text-navy">
                   <Star size={20} />
                 </div>
                 <h2 className="text-lg font-bold">Patient Feedback</h2>
@@ -277,7 +277,7 @@ export default function OperatorAnalyticsPage() {
                   {Number(analytics.averageRating || 0).toFixed(1)}
                 </div>
 
-                <div className="mt-3 flex justify-center gap-1 text-[#FF6B6B]">
+                <div className="mt-3 flex justify-center gap-1 text-coral">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star
                       key={star}
@@ -291,14 +291,14 @@ export default function OperatorAnalyticsPage() {
                   ))}
                 </div>
 
-                <p className="mt-3 text-sm text-[#263653]/60">
+                <p className="mt-3 text-sm text-deep-slate/60">
                   Average patient rating
                 </p>
               </div>
 
-              <div className="mt-8 flex items-center justify-between rounded-xl bg-[#F5F8FC] p-4">
+              <div className="mt-8 flex items-center justify-between rounded-xl bg-soft-white p-4">
                 <div className="flex items-center gap-3">
-                  <div className="rounded-lg bg-[#BFE8F5]/60 p-2 text-[#101B35]">
+                  <div className="rounded-lg bg-ice/60 p-2 text-navy">
                     <Users size={19} />
                   </div>
                   <span className="text-sm font-semibold">
@@ -314,10 +314,10 @@ export default function OperatorAnalyticsPage() {
           </div>
 
           {/* Performance Summary */}
-          <section className="rounded-2xl bg-[#101B35] p-6 text-white shadow-sm sm:p-7">
+          <section className="rounded-2xl bg-navy p-6 text-white shadow-sm sm:p-7">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
               <div>
-                <div className="flex items-center gap-2 text-sm font-semibold text-[#BFE8F5]">
+                <div className="flex items-center gap-2 text-sm font-semibold text-ice">
                   <TrendingUp size={17} />
                   Performance Overview
                 </div>
@@ -332,9 +332,9 @@ export default function OperatorAnalyticsPage() {
                 </p>
               </div>
 
-              <div className="shrink-0 rounded-2xl border border-white/10 bg-[#263653] p-5">
+              <div className="shrink-0 rounded-2xl border border-white/10 bg-deep-slate p-5">
                 <p className="text-xs text-white/60">Completed consultations</p>
-                <p className="mt-2 text-3xl font-bold text-[#BFE8F5]">
+                <p className="mt-2 text-3xl font-bold text-ice">
                   {formatNumber(analytics.completedAppointments)}
                 </p>
               </div>
