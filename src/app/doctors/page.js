@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -29,9 +30,11 @@ const departments = [
 
 const ITEMS_PER_PAGE = 6;
 
-export default function DoctorsPage() {
-   const searchParams = useSearchParams();
+// Main Doctors Page Content
+function DoctorsPageContent() {
+  const searchParams = useSearchParams();
   const initialDepartment = searchParams.get("department");
+
   // Doctor data
   const [doctors, setDoctors] = useState([]);
   const [totalDoctors, setTotalDoctors] = useState(0);
@@ -44,10 +47,10 @@ export default function DoctorsPage() {
   // Filters
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState(
-  departments.includes(initialDepartment)
-    ? initialDepartment
-    : "All Departments"
-);
+    departments.includes(initialDepartment)
+      ? initialDepartment
+      : "All Departments"
+  );
 
   const [location, setLocation] = useState("");
   const [minFee, setMinFee] = useState("");
@@ -56,100 +59,87 @@ export default function DoctorsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [retryCount, setRetryCount] = useState(0);
 
- // Sync department with URL
-// useEffect(() => {
-//   const selectedDepartment = searchParams.get("department");
+  // Fetch doctors from backend
+  useEffect(() => {
+    let isMounted = true;
 
-//   setDepartment(
-//     departments.includes(selectedDepartment)
-//       ? selectedDepartment
-//       : "All Departments"
-//   );
+    const fetchDoctors = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-//   setCurrentPage(1);
-// }, [searchParams]);
+        const params = new URLSearchParams({
+          page: currentPage.toString(),
+          limit: ITEMS_PER_PAGE.toString(),
+          sort,
+        });
 
-// Fetch doctors from backend
-useEffect(() => {
-  let isMounted = true;
+        if (search.trim()) {
+          params.set("search", search.trim());
+        }
 
-  const fetchDoctors = async () => {
-    try {
-      setLoading(true);
-      setError("");
+        if (department !== "All Departments") {
+          params.set("department", department);
+        }
 
-      const params = new URLSearchParams({
-        page: currentPage.toString(),
-        limit: ITEMS_PER_PAGE.toString(),
-        sort,
-      });
+        if (location.trim()) {
+          params.set("location", location.trim());
+        }
 
-      if (search.trim()) {
-        params.set("search", search.trim());
+        if (minFee !== "") {
+          params.set("minFee", minFee);
+        }
+
+        if (maxFee !== "") {
+          params.set("maxFee", maxFee);
+        }
+
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/doctors?${params.toString()}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to fetch doctors.");
+        }
+
+        if (!isMounted) return;
+
+        setDoctors(data.doctors || []);
+        setTotalDoctors(data.totalDoctors || 0);
+        setTotalPages(data.totalPages || 0);
+      } catch (error) {
+        console.error("Fetch doctors error:", error);
+
+        if (!isMounted) return;
+
+        setDoctors([]);
+        setTotalDoctors(0);
+        setTotalPages(0);
+        setError(error.message || "Something went wrong.");
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
       }
+    };
 
-      if (department !== "All Departments") {
-        params.set("department", department);
-      }
+    fetchDoctors();
 
-      if (location.trim()) {
-        params.set("location", location.trim());
-      }
-
-      if (minFee !== "") {
-        params.set("minFee", minFee);
-      }
-
-      if (maxFee !== "") {
-        params.set("maxFee", maxFee);
-      }
-
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/doctors?${params.toString()}`
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to fetch doctors.");
-      }
-
-      if (!isMounted) return;
-
-      setDoctors(data.doctors || []);
-      setTotalDoctors(data.totalDoctors || 0);
-      setTotalPages(data.totalPages || 0);
-    } catch (error) {
-      console.error("Fetch doctors error:", error);
-
-      if (!isMounted) return;
-
-      setDoctors([]);
-      setTotalDoctors(0);
-      setTotalPages(0);
-      setError(error.message || "Something went wrong.");
-    } finally {
-      if (isMounted) {
-        setLoading(false);
-      }
-    }
-  };
-
-  fetchDoctors();
-
-  return () => {
-    isMounted = false;
-  };
-}, [
-  search,
-  department,
-  location,
-  minFee,
-  maxFee,
-  sort,
-  currentPage,
-  retryCount,
-]);
+    return () => {
+      isMounted = false;
+    };
+  }, [
+    search,
+    department,
+    location,
+    minFee,
+    maxFee,
+    sort,
+    currentPage,
+    retryCount,
+  ]);
 
   // Reset filters
   const resetFilters = () => {
@@ -366,7 +356,7 @@ useEffect(() => {
                 </select>
               </div>
 
-              {/* Loading */}
+              {/* Loading and Results */}
               {loading ? (
                 <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-20">
                   <Loader2 size={32} className="animate-spin text-coral" />
@@ -375,7 +365,6 @@ useEffect(() => {
                   </p>
                 </div>
               ) : error ? (
-                /* Error */
                 <div className="rounded-2xl border border-red-200 bg-white px-6 py-16 text-center">
                   <h3 className="text-lg font-bold text-navy">
                     Unable to load specialists
@@ -392,7 +381,6 @@ useEffect(() => {
                   </button>
                 </div>
               ) : doctors.length > 0 ? (
-                /* Doctor Cards */
                 <div className="grid gap-5 xl:grid-cols-2">
                   {doctors.map((doctor) => (
                     <article
@@ -485,7 +473,6 @@ useEffect(() => {
                   ))}
                 </div>
               ) : (
-                /* Empty State */
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ice/50 text-navy">
                     <Search size={25} />
@@ -561,5 +548,20 @@ useEffect(() => {
         </div>
       </section>
     </main>
+  );
+}
+
+// Suspense wrapper required for useSearchParams during production build
+export default function DoctorsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          <p className="text-navy">Loading doctors...</p>
+        </div>
+      }
+    >
+      <DoctorsPageContent />
+    </Suspense>
   );
 }
