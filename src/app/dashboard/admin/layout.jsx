@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Stethoscope,
+  FileCheck,
   Users,
   Receipt,
   ArrowLeft,
@@ -22,6 +23,11 @@ const menuItems = [
     label: "Doctor Management",
     href: "/dashboard/admin/doctors",
     icon: Stethoscope,
+  },
+  {
+    label: "Doctor Applications",
+    href: "/dashboard/admin/applications",
+    icon: FileCheck,
   },
   {
     label: "User Management",

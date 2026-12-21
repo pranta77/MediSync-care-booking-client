@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -11,10 +12,12 @@ import {
   ChevronDown,
   LayoutDashboard,
   UserRound,
+  Users,
   LogOut,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import Image from "next/image";
+import { toast } from "sonner";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -59,16 +62,20 @@ export default function Navbar() {
       const { error } = await authClient.signOut();
 
       if (error) {
-        console.error("Logout failed:", error);
+        toast.error(error.message || "Logout failed. Please try again.");
         return;
       }
 
       setIsDropdownOpen(false);
       setIsOpen(false);
+
+      toast.success("Logged out successfully.");
+
       router.push("/");
       router.refresh();
     } catch (error) {
       console.error("Logout failed:", error);
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setIsLoggingOut(false);
     }
@@ -78,6 +85,73 @@ export default function Navbar() {
     setIsOpen(false);
     setIsDropdownOpen(false);
   };
+
+  const renderUserAvatar = (size = "size-9") => {
+    if (user?.image) {
+      return (
+        <Image
+          src={user.image}
+          alt={user.name || "User"}
+          className={`${size} rounded-full object-cover`}
+          width={100}
+          height={100}
+        />
+      );
+    }
+
+    return (
+      <span
+        className={`flex ${size} items-center justify-center rounded-full bg-navy text-sm font-semibold text-white`}
+      >
+        {initials || "U"}
+      </span>
+    );
+  };
+
+  const renderUserLinks = () => (
+    <>
+      <Link
+        href={dashboardPath}
+        onClick={closeMenus}
+        className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-deep-slate transition hover:bg-soft-white hover:text-coral"
+      >
+        <LayoutDashboard size={18} />
+        Dashboard
+      </Link>
+
+      {role === "Operator" && (
+        <Link
+          href="/dashboard/operator/patients"
+          onClick={closeMenus}
+          className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-deep-slate transition hover:bg-soft-white hover:text-coral"
+        >
+          <Users size={18} />
+          Schedule Queue
+        </Link>
+      )}
+
+      <Link
+        href="/profile"
+        onClick={closeMenus}
+        className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-deep-slate transition hover:bg-soft-white hover:text-coral"
+      >
+        <UserRound size={18} />
+        Profile Settings
+      </Link>
+
+      <div className="my-2 border-t border-slate-100" />
+
+      <button
+        type="button"
+        onClick={handleLogout}
+        disabled={isLoggingOut}
+        className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-red-500 transition hover:bg-red-50 disabled:opacity-60"
+      >
+        <LogOut size={18} />
+        {isLoggingOut ? "Signing out..." : "Logout"}
+      </button>
+    </>
+  );
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
@@ -123,25 +197,14 @@ export default function Navbar() {
                 className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 transition hover:bg-soft-white"
                 aria-expanded={isDropdownOpen}
               >
-                {user.image ? (
-                  <Image
-                    src={user.image}
-                    alt={user.name || "User"}
-                    className="size-9 rounded-full object-cover"
-                    width={300}
-                    height={200}
-                  />
-                ) : (
-                  <span className="flex size-9 items-center justify-center rounded-full bg-navy text-sm font-semibold text-white">
-                    {initials || "U"}
-                  </span>
-                )}
+                {renderUserAvatar()}
 
                 <span className="text-left">
                   <span className="block max-w-28 truncate text-sm font-semibold text-navy">
                     {user.name}
                   </span>
-                  <span className="block text-xs text-slate-500">
+
+                  <span className="mt-1 inline-block rounded-full bg-coral/10 px-2 py-0.5 text-xs font-semibold text-coral">
                     {roleLabel}
                   </span>
                 </span>
@@ -151,35 +214,7 @@ export default function Navbar() {
 
               {isDropdownOpen && (
                 <div className="absolute right-0 top-full mt-3 w-60 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl">
-                  <Link
-                    href={dashboardPath}
-                    onClick={closeMenus}
-                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-deep-slate transition hover:bg-soft-white hover:text-coral"
-                  >
-                    <LayoutDashboard size={18} />
-                    Dashboard
-                  </Link>
-
-                  <Link
-                    href="/profile"
-                    onClick={closeMenus}
-                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-deep-slate transition hover:bg-soft-white hover:text-coral"
-                  >
-                    <UserRound size={18} />
-                    Profile Settings
-                  </Link>
-
-                  <div className="my-2 border-t border-slate-100" />
-
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    disabled={isLoggingOut}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-red-500 transition hover:bg-red-50 disabled:opacity-60"
-                  >
-                    <LogOut size={18} />
-                    {isLoggingOut ? "Signing out..." : "Logout"}
-                  </button>
+                  {renderUserLinks()}
                 </div>
               )}
             </div>
@@ -196,7 +231,7 @@ export default function Navbar() {
                 href="/register"
                 className="inline-flex items-center gap-2 rounded-xl bg-coral px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#f45d5d]"
               >
-                Get Started
+                Register
                 <ArrowUpRight size={17} />
               </Link>
             </>
@@ -236,55 +271,20 @@ export default function Navbar() {
               ) : user ? (
                 <div className="space-y-2">
                   <div className="flex items-center gap-3 px-3 py-2">
-                    {user.image ? (
-                      <image
-                        src={user.image}
-                        alt={user.name || "User"}
-                        className="size-10 rounded-full object-cover"
-                        width={300}
-                        height={200}
-                      />
-                    ) : (
-                      <span className="flex size-10 items-center justify-center rounded-full bg-navy text-sm font-semibold text-white">
-                        {initials || "U"}
-                      </span>
-                    )}
+                    {renderUserAvatar("size-10")}
 
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-navy">
                         {user.name}
                       </p>
-                      <p className="text-xs text-slate-500">{roleLabel}</p>
+
+                      <span className="mt-1 inline-block rounded-full bg-coral/10 px-2 py-0.5 text-xs font-semibold text-coral">
+                        {roleLabel}
+                      </span>
                     </div>
                   </div>
 
-                  <Link
-                    href={dashboardPath}
-                    onClick={closeMenus}
-                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-deep-slate hover:bg-soft-white"
-                  >
-                    <LayoutDashboard size={18} />
-                    Dashboard
-                  </Link>
-
-                  <Link
-                    href="/profile"
-                    onClick={closeMenus}
-                    className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-deep-slate hover:bg-soft-white"
-                  >
-                    <UserRound size={18} />
-                    Profile Settings
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    disabled={isLoggingOut}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-red-500 hover:bg-red-50 disabled:opacity-60"
-                  >
-                    <LogOut size={18} />
-                    {isLoggingOut ? "Signing out..." : "Logout"}
-                  </button>
+                  {renderUserLinks()}
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
@@ -301,7 +301,7 @@ export default function Navbar() {
                     onClick={closeMenus}
                     className="rounded-xl bg-coral px-4 py-3 text-center text-sm font-semibold text-white"
                   >
-                    Get Started
+                    Register
                   </Link>
                 </div>
               )}
