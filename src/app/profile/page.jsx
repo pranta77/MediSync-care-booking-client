@@ -13,6 +13,10 @@ import {
   Loader2,
   CheckCircle2,
   ArrowUpRight,
+  Phone,
+  FileText,
+  Upload,
+  X,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -21,18 +25,95 @@ export default function ProfileSettingsPage() {
   const user = session?.user;
 
   const [name, setName] = useState("");
+  const [bio, setBio] = useState("");
+  const [phone, setPhone] = useState("");
   const [image, setImage] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [loadedUserId, setLoadedUserId] = useState(null);
+
+  // useEffect(() => {
+  //   if (user) {
+  //     setName(user.name || "");
+  //     setBio(user.bio || "");
+  //     setPhone(user.phone || "");
+  //     setImage(user.image || "");
+  //   }
+  // }, [user?.id]);
+
+  if (user && loadedUserId !== user.id) {
+  setLoadedUserId(user.id);
+  setName(user.name || "");
+  setBio(user.bio || "");
+  setPhone(user.phone || "");
+  setImage(user.image || "");
+}
 
   useEffect(() => {
-    if (user) {
-      setName(user.name || "");
-      setImage(user.image || "");
-    }
-  }, [user?.id]);
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
 
   const role =
     user?.role === "User" ? "Patient" : user?.role || "User";
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image file.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size must be less than 5 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleRemoveImage = () => {
+    setSelectedFile(null);
+    setPreviewUrl("");
+    setImage("");
+  };
+
+  const uploadImage = async () => {
+    const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+
+    if (!apiKey) {
+      throw new Error("ImgBB API key is missing. Please configure it.");
+    }
+
+    const formData = new FormData();
+    formData.append("image", selectedFile);
+
+    const response = await fetch(
+      `https://api.imgbb.com/1/upload?key=${apiKey}`,
+      {
+        method: "POST",
+        body: formData,
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error?.message || "Image upload failed.");
+    }
+
+    return data.data.url;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -44,14 +125,26 @@ export default function ProfileSettingsPage() {
     setIsSaving(true);
 
     try {
+      let imageUrl = image;
+
+      if (selectedFile) {
+        imageUrl = await uploadImage();
+      }
+
       const result = await authClient.updateUser({
         name: name.trim(),
-        image: image.trim() || null,
+        bio: bio.trim(),
+        phone: phone.trim(),
+        image: imageUrl || null,
       });
 
       if (result.error) {
         throw new Error(result.error.message || "Profile update failed.");
       }
+
+      setImage(imageUrl);
+      setSelectedFile(null);
+      setPreviewUrl("");
 
       toast.success("Your profile has been updated successfully.");
     } catch (error) {
@@ -70,6 +163,8 @@ export default function ProfileSettingsPage() {
   }
 
   if (!user) return null;
+
+  const displayedImage = previewUrl || image;
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 pb-10">
@@ -102,13 +197,13 @@ export default function ProfileSettingsPage() {
         <div className="absolute -bottom-28 right-36 h-64 w-64 rounded-full border-35 border-ice/10" />
 
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="relative h-24 w-24 shrink-0">
-            {image ? (
+          <div className="h-24 w-24 shrink-0">
+            {displayedImage ? (
               <Image
-                src={image}
+                src={displayedImage}
                 alt="Profile"
-                width={200}
-                height={200}
+                width={300}
+                height={300}
                 className="h-24 w-24 rounded-2xl border-4 border-ice/30 object-cover shadow-lg"
               />
             ) : (
@@ -116,10 +211,6 @@ export default function ProfileSettingsPage() {
                 <UserRound size={42} />
               </div>
             )}
-
-            <div className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border-2 border-navy bg-coral text-white">
-              <Camera size={15} />
-            </div>
           </div>
 
           <div className="min-w-0 flex-1">
@@ -128,7 +219,7 @@ export default function ProfileSettingsPage() {
             </p>
 
             <h2 className="mt-1 truncate text-2xl font-bold">
-              {user.name || "Your Profile"}
+              {name || "Your Profile"}
             </h2>
 
             <p className="mt-1 truncate text-sm text-slate-300">
@@ -199,27 +290,101 @@ export default function ProfileSettingsPage() {
               </p>
             </div>
 
-            {/* Profile Image */}
+            {/* Phone */}
             <div>
               <label className="mb-2 block text-sm font-semibold text-navy dark:text-slate-300">
-                Profile Image URL
+                Phone Number
               </label>
 
               <div className="relative">
-                <Camera className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-navy/40" />
+                <Phone className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-navy/40" />
 
                 <input
-                  type="url"
-                  value={image}
-                  onChange={(e) => setImage(e.target.value)}
-                  placeholder="https://example.com/your-photo.jpg"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Enter your phone number"
                   className="w-full rounded-xl border border-ice bg-soft-white py-3 pl-12 pr-4 text-sm text-navy outline-none transition placeholder:text-slate-400 focus:border-coral focus:ring-4 focus:ring-coral/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               </div>
+            </div>
 
-              <p className="mt-2 text-xs text-slate-400">
-                Add an image URL to update your profile picture.
+            {/* Bio */}
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-navy dark:text-slate-300">
+                About Me
+              </label>
+
+              <div className="relative">
+                <FileText className="absolute left-4 top-4 h-5 w-5 text-navy/40" />
+
+                <textarea
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  placeholder="Write a short introduction about yourself..."
+                  rows={4}
+                  maxLength={500}
+                  className="w-full resize-none rounded-xl border border-ice bg-soft-white py-3 pl-12 pr-4 text-sm text-navy outline-none transition placeholder:text-slate-400 focus:border-coral focus:ring-4 focus:ring-coral/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
+
+              <p className="mt-2 text-right text-xs text-slate-400">
+                {bio.length}/500 characters
               </p>
+            </div>
+
+            {/* Profile Image Upload */}
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-navy dark:text-slate-300">
+                Profile Picture
+              </label>
+
+              <div className="rounded-xl border border-dashed border-ice bg-soft-white p-5 dark:border-slate-700 dark:bg-slate-800">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                  {displayedImage ? (
+                    <Image
+                      src={displayedImage}
+                      alt="Profile preview"
+                      width={300}
+                      height={300}
+                      className="h-20 w-20 rounded-xl border border-ice object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-ice/50 text-navy">
+                      <UserRound size={32} />
+                    </div>
+                  )}
+
+                  <div className="flex-1">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-ice bg-white px-4 py-2.5 text-sm font-semibold text-navy transition hover:border-coral hover:text-coral dark:border-slate-600 dark:bg-slate-900 dark:text-white">
+                      <Upload size={16} />
+                      Choose Image
+
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        className="hidden"
+                      />
+                    </label>
+
+                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                      JPG, PNG or other image formats. Maximum size: 5 MB.
+                    </p>
+                  </div>
+
+                  {displayedImage && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveImage}
+                      className="inline-flex items-center gap-1 text-sm font-medium text-coral hover:underline"
+                    >
+                      <X size={15} />
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
             {/* Save Button */}
@@ -256,7 +421,7 @@ export default function ProfileSettingsPage() {
                 <div className="min-w-0">
                   <p className="text-xs text-slate-400">Account Name</p>
                   <p className="mt-1 truncate text-sm font-semibold text-navy dark:text-slate-200">
-                    {user.name || "Not provided"}
+                    {name || "Not provided"}
                   </p>
                 </div>
               </div>
@@ -281,6 +446,18 @@ export default function ProfileSettingsPage() {
                   <p className="text-xs text-slate-400">Account Role</p>
                   <p className="mt-1 text-sm font-semibold text-navy dark:text-slate-200">
                     {role}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ice/50 text-navy">
+                  <Phone size={19} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs text-slate-400">Phone Number</p>
+                  <p className="mt-1 text-sm font-semibold text-navy dark:text-slate-200">
+                    {phone || "Not provided"}
                   </p>
                 </div>
               </div>
