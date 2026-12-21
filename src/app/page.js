@@ -5,18 +5,15 @@ import HowItWorks from "@/components/home/HowItWorks";
 import Testimonials from "@/components/home/Testimonials";
 import TrustMetrics from "@/components/home/TrustMetrics";
 
-
 export default function Home() {
   return (
     <>
-  
-    <Hero/>
-    <FeaturedSpecialists/>
-    <Departments/>
-    <HowItWorks/>
-    <TrustMetrics/>
-    <Testimonials/>
-  
+      <Hero />
+      <FeaturedSpecialists />
+      <Departments />
+      <HowItWorks />
+      <TrustMetrics />
+      <Testimonials />
     </>
   );
 }
