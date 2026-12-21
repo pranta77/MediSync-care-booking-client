@@ -14,6 +14,8 @@ export default function RegisterPage() {
     name: "",
     email: "",
     password: "",
+    image: "",
+    role: "User",
   });
 
   const [showPassword, setShowPassword] = useState(false);
@@ -49,6 +51,8 @@ export default function RegisterPage() {
         name: formData.name,
         email: formData.email,
         password: formData.password,
+        image: formData.image.trim() || undefined,
+        role: formData.role,
       });
 
       if (authError) {
@@ -56,7 +60,11 @@ export default function RegisterPage() {
         return;
       }
 
-      router.push("/dashboard/patient");
+      router.push(
+        formData.role === "Operator"
+          ? "/dashboard/operator"
+          : "/dashboard/patient"
+      );
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
@@ -150,6 +158,46 @@ export default function RegisterPage() {
                 onChange={handleChange}
                 required
                 autoComplete="email"
+                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-navy outline-none transition focus:border-coral focus:ring-2 focus:ring-coral/15"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="role"
+                className="mb-2 block text-sm font-medium text-navy"
+              >
+                Account Type
+              </label>
+
+              <select
+                id="role"
+                name="role"
+                value={formData.role}
+                onChange={handleChange}
+                required
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-navy outline-none transition focus:border-coral focus:ring-2 focus:ring-coral/15"
+              >
+                <option value="User">Patient</option>
+                <option value="Operator">Doctor / Operator</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="image"
+                className="mb-2 block text-sm font-medium text-navy"
+              >
+                Profile Image URL (Optional)
+              </label>
+
+              <input
+                id="image"
+                name="image"
+                type="url"
+                placeholder="https://example.com/profile.jpg"
+                value={formData.image}
+                onChange={handleChange}
                 className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-navy outline-none transition focus:border-coral focus:ring-2 focus:ring-coral/15"
               />
             </div>
