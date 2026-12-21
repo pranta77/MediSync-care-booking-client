@@ -1,8 +1,9 @@
 
+"use client";
+
 import Link from "next/link";
 import {
   ArrowRight,
-  Search,
   MapPin,
   Stethoscope,
   ShieldCheck,
@@ -10,6 +11,12 @@ import {
   HeartPulse,
 } from "lucide-react";
 import Image from "next/image";
+import { motion } from "framer-motion";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 25 },
+  visible: { opacity: 1, y: 0 },
+};
 
 export default function Hero() {
   return (
@@ -21,28 +28,50 @@ export default function Hero() {
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-28 lg:px-10">
         {/* Left Content */}
         <div className="max-w-2xl">
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-ice bg-white px-4 py-2 text-sm font-semibold text-navy shadow-sm">
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            transition={{ duration: 0.6 }}
+            className="mb-7 inline-flex items-center gap-2 rounded-full border border-ice bg-white px-4 py-2 text-sm font-semibold text-navy shadow-sm"
+          >
             <span className="flex size-7 items-center justify-center rounded-full bg-ice">
               <HeartPulse size={16} />
             </span>
             Your Health, Our Priority
-          </div>
+          </motion.div>
 
-          <h1 className="text-4xl font-bold leading-[1.15] tracking-tight text-navy sm:text-5xl lg:text-6xl">
+          <motion.h1
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            transition={{ duration: 0.6, delay: 0.15 }}
+            className="text-4xl font-bold leading-[1.15] tracking-tight text-navy sm:text-5xl lg:text-6xl"
+          >
             Better Healthcare,
             <span className="mt-2 block">
               <span className="text-coral">Better Life.</span>
             </span>
-          </h1>
+          </motion.h1>
 
-          <p className="mt-6 max-w-xl text-base leading-8 text-deep-slate/75 sm:text-lg">
+          <motion.p
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            transition={{ duration: 0.6, delay: 0.25 }}
+            className="mt-6 max-w-xl text-base leading-8 text-deep-slate/75 sm:text-lg"
+          >
             Connect with trusted healthcare specialists, discover the right
             clinics, and book your consultations with confidence. Your
             healthcare journey starts here.
-          </p>
+          </motion.p>
 
           {/* Search Form */}
-          <form
+          <motion.form
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            transition={{ duration: 0.6, delay: 0.35 }}
             action="/doctors"
             method="GET"
             className="mt-9 rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_15px_50px_rgba(16,27,53,0.08)]"
@@ -86,10 +115,16 @@ export default function Hero() {
               Find a Doctor
               <ArrowRight size={18} />
             </button>
-          </form>
+          </motion.form>
 
           {/* Trust Indicators */}
-          <div className="mt-9 flex flex-wrap gap-x-7 gap-y-4">
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            transition={{ duration: 0.6, delay: 0.45 }}
+            className="mt-9 flex flex-wrap gap-x-7 gap-y-4"
+          >
             <div className="flex items-center gap-2 text-sm font-medium text-deep-slate">
               <ShieldCheck size={19} className="text-emerald-600" />
               Verified Specialists
@@ -99,11 +134,16 @@ export default function Hero() {
               <Clock3 size={19} className="text-emerald-600" />
               Easy Appointment Booking
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Right Visual */}
-        <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
+        <motion.div
+          initial={{ opacity: 0, x: 40 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="relative mx-auto w-full max-w-lg lg:max-w-none"
+        >
           <div className="absolute -right-5 -top-5 size-32 rounded-full bg-ice/70 blur-2xl" />
 
           <div className="relative overflow-hidden rounded-[2rem] bg-ice p-3 shadow-2xl shadow-navy/10">
@@ -117,7 +157,12 @@ export default function Hero() {
             />
 
             {/* Floating Card */}
-            <div className="absolute bottom-8 left-7 right-7 rounded-2xl border border-white/70 bg-white/95 p-4 shadow-xl backdrop-blur-md sm:left-9 sm:right-auto sm:w-70">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.9 }}
+              className="absolute bottom-8 left-7 right-7 rounded-2xl border border-white/70 bg-white/95 p-4 shadow-xl backdrop-blur-md sm:left-9 sm:right-auto sm:w-70"
+            >
               <div className="flex items-center gap-3">
                 <div className="flex size-11 items-center justify-center rounded-xl bg-ice text-navy">
                   <HeartPulse size={23} />
@@ -132,14 +177,14 @@ export default function Hero() {
                   </p>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* Decorative Circle */}
           <div className="absolute -bottom-7 -right-5 z-0 flex size-20 items-center justify-center rounded-full border-10 border-soft-white bg-coral text-white shadow-lg">
             <HeartPulse size={28} />
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
