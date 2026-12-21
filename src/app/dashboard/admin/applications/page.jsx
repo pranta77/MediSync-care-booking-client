@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import Image from "next/image";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -156,7 +157,7 @@ export default function AdminApplicationsPage() {
   if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#101B35]" />
+        <Loader2 className="h-8 w-8 animate-spin text-navy" />
       </div>
     );
   }
@@ -166,15 +167,15 @@ export default function AdminApplicationsPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="text-xs font-bold tracking-[0.2em] text-[#FF6B6B]">
+          <p className="text-xs font-bold tracking-[0.2em] text-coral">
             ADMINISTRATION
           </p>
 
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#101B35] sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-navy sm:text-3xl">
             Doctor Applications
           </h1>
 
-          <p className="mt-2 text-sm text-[#263653]/70">
+          <p className="mt-2 text-sm text-deep-slate/70">
             Review medical credentials and approve or reject doctor listings.
           </p>
         </div>
@@ -182,7 +183,7 @@ export default function AdminApplicationsPage() {
         <button
           onClick={handleRefresh}
           disabled={isRefreshing}
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#101B35] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#263653] disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-xl bg-navy px-5 py-3 text-sm font-semibold text-white transition hover:bg-deep-slate disabled:opacity-60"
         >
           <RefreshCw
             size={16}
@@ -193,7 +194,7 @@ export default function AdminApplicationsPage() {
       </div>
 
       {/* Summary and Search */}
-      <div className="rounded-2xl border border-[#BFE8F5] bg-white p-5 shadow-sm">
+      <div className="rounded-2xl border border-ice bg-white p-5 shadow-sm">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
@@ -201,10 +202,10 @@ export default function AdminApplicationsPage() {
             </div>
 
             <div>
-              <p className="text-sm text-[#263653]/70">
+              <p className="text-sm text-deep-slate/70">
                 Pending Applications
               </p>
-              <h2 className="mt-1 text-2xl font-bold text-[#101B35]">
+              <h2 className="mt-1 text-2xl font-bold text-navy">
                 {applications.length}
               </h2>
             </div>
@@ -213,7 +214,7 @@ export default function AdminApplicationsPage() {
           <div className="relative w-full sm:max-w-md">
             <Search
               size={18}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#263653]/50"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-deep-slate/50"
             />
 
             <input
@@ -221,7 +222,7 @@ export default function AdminApplicationsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search doctor applications..."
-              className="w-full rounded-xl border border-[#BFE8F5] bg-[#F5F8FC] py-3 pl-11 pr-4 text-sm text-[#101B35] outline-none transition focus:border-[#101B35] focus:bg-white"
+              className="w-full rounded-xl border border-ice bg-soft-white py-3 pl-11 pr-4 text-sm text-navy outline-none transition focus:border-navy focus:bg-white"
             />
           </div>
         </div>
@@ -229,18 +230,18 @@ export default function AdminApplicationsPage() {
 
       {/* Applications */}
       {filteredApplications.length === 0 ? (
-        <div className="rounded-2xl border border-[#BFE8F5] bg-white px-5 py-16 text-center shadow-sm">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#BFE8F5]/50 text-[#101B35]">
+        <div className="rounded-2xl border border-ice bg-white px-5 py-16 text-center shadow-sm">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-ice/50 text-navy">
             <Stethoscope size={30} />
           </div>
 
-          <h3 className="mt-4 font-bold text-[#101B35]">
+          <h3 className="mt-4 font-bold text-navy">
             {applications.length === 0
               ? "No pending applications"
               : "No applications found"}
           </h3>
 
-          <p className="mt-2 text-sm text-[#263653]/70">
+          <p className="mt-2 text-sm text-deep-slate/70">
             {applications.length === 0
               ? "New doctor applications will appear here when submitted."
               : "Try searching with another name or specialization."}
@@ -251,25 +252,27 @@ export default function AdminApplicationsPage() {
           {filteredApplications.map((application) => (
             <div
               key={application._id}
-              className="overflow-hidden rounded-2xl border border-[#BFE8F5] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+              className="overflow-hidden rounded-2xl border border-ice bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
               {/* Doctor Information */}
               <div className="flex items-start gap-4 p-5 sm:p-6">
                 {application.profileImage ? (
-                  <img
+                  <Image
                     src={application.profileImage}
                     alt={application.fullName}
-                    className="h-16 w-16 shrink-0 rounded-2xl border border-[#BFE8F5] object-cover sm:h-20 sm:w-20"
+                    width={200}
+                    height={200}
+                    className="h-16 w-16 shrink-0 rounded-2xl border border-ice object-cover sm:h-20 sm:w-20"
                   />
                 ) : (
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#BFE8F5] text-2xl font-bold text-[#101B35] sm:h-20 sm:w-20">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-ice text-2xl font-bold text-navy sm:h-20 sm:w-20">
                     {application.fullName?.charAt(0) || "D"}
                   </div>
                 )}
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-lg font-bold text-[#101B35]">
+                    <h3 className="text-lg font-bold text-navy">
                       {application.fullName}
                     </h3>
 
@@ -278,15 +281,15 @@ export default function AdminApplicationsPage() {
                     </span>
                   </div>
 
-                  <p className="mt-1 break-all text-sm text-[#263653]/70">
+                  <p className="mt-1 break-all text-sm text-deep-slate/70">
                     {application.email}
                   </p>
 
-                  <p className="mt-3 font-semibold text-[#FF6B6B]">
+                  <p className="mt-3 font-semibold text-coral">
                     {application.specialization}
                   </p>
 
-                  <div className="mt-2 flex items-center gap-1.5 text-xs text-[#263653]/70">
+                  <div className="mt-2 flex items-center gap-1.5 text-xs text-deep-slate/70">
                     <MapPin size={14} />
                     {application.location || "Location not provided"}
                   </div>
@@ -294,34 +297,34 @@ export default function AdminApplicationsPage() {
               </div>
 
               {/* Application Details */}
-              <div className="border-t border-[#BFE8F5] px-5 py-4 sm:px-6">
+              <div className="border-t border-ice px-5 py-4 sm:px-6">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-xs text-[#263653]/60">Department</p>
-                    <p className="mt-1 text-sm font-semibold text-[#101B35]">
+                    <p className="text-xs text-deep-slate/60">Department</p>
+                    <p className="mt-1 text-sm font-semibold text-navy">
                       {application.department || "Not provided"}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-[#263653]/60">Qualification</p>
-                    <p className="mt-1 text-sm font-semibold text-[#101B35]">
+                    <p className="text-xs text-deep-slate/60">Qualification</p>
+                    <p className="mt-1 text-sm font-semibold text-navy">
                       {application.qualification || "Not provided"}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-[#263653]/60">Experience</p>
-                    <p className="mt-1 text-sm font-semibold text-[#101B35]">
+                    <p className="text-xs text-deep-slate/60">Experience</p>
+                    <p className="mt-1 text-sm font-semibold text-navy">
                       {application.experience ?? 0} years
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-[#263653]/60">
+                    <p className="text-xs text-deep-slate/60">
                       Consultation Fee
                     </p>
-                    <p className="mt-1 text-sm font-semibold text-[#101B35]">
+                    <p className="mt-1 text-sm font-semibold text-navy">
                       ৳
                       {Number(
                         application.consultationFee || 0
@@ -330,15 +333,15 @@ export default function AdminApplicationsPage() {
                   </div>
 
                   <div>
-                    <p className="text-xs text-[#263653]/60">Clinic</p>
-                    <p className="mt-1 text-sm font-semibold text-[#101B35]">
+                    <p className="text-xs text-deep-slate/60">Clinic</p>
+                    <p className="mt-1 text-sm font-semibold text-navy">
                       {application.clinicName || "Not provided"}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-[#263653]/60">Applied On</p>
-                    <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[#101B35]">
+                    <p className="text-xs text-deep-slate/60">Applied On</p>
+                    <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-navy">
                       <CalendarDays size={14} />
                       {formatDate(application.createdAt)}
                     </p>
@@ -346,12 +349,12 @@ export default function AdminApplicationsPage() {
                 </div>
 
                 {/* License Information */}
-                <div className="mt-5 rounded-xl border border-[#BFE8F5] bg-[#F5F8FC] p-4">
-                  <p className="text-xs font-semibold text-[#263653]/70">
+                <div className="mt-5 rounded-xl border border-ice bg-soft-white p-4">
+                  <p className="text-xs font-semibold text-deep-slate/70">
                     Medical License
                   </p>
 
-                  <p className="mt-1 text-sm font-semibold text-[#101B35]">
+                  <p className="mt-1 text-sm font-semibold text-navy">
                     {application.licenseNumber || "Not provided"}
                   </p>
 
@@ -360,7 +363,7 @@ export default function AdminApplicationsPage() {
                       href={application.licenseDocumentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#101B35] transition hover:text-[#FF6B6B]"
+                      className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-navy transition hover:text-coral"
                     >
                       <FileText size={17} />
                       View License Document
@@ -376,10 +379,10 @@ export default function AdminApplicationsPage() {
                 {/* Bio */}
                 {application.bio && (
                   <div className="mt-4">
-                    <p className="text-xs font-semibold text-[#263653]/70">
+                    <p className="text-xs font-semibold text-deep-slate/70">
                       Professional Bio
                     </p>
-                    <p className="mt-1 text-sm leading-6 text-[#263653]">
+                    <p className="mt-1 text-sm leading-6 text-deep-slate">
                       {application.bio}
                     </p>
                   </div>
@@ -421,18 +424,18 @@ export default function AdminApplicationsPage() {
 
       {/* Rejection Dialog */}
       {isRejecting && selectedApplication && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101B35]/60 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h2 className="text-xl font-bold text-[#101B35]">
+            <h2 className="text-xl font-bold text-navy">
               Reject Application
             </h2>
 
-            <p className="mt-2 text-sm text-[#263653]/70">
+            <p className="mt-2 text-sm text-deep-slate/70">
               Provide a reason for rejecting{" "}
-              <span className="font-semibold text-[#101B35]">
+              <span className="font-semibold text-navy">
                 {selectedApplication.fullName}
               </span>
-              's application.
+              &apos;s application.
             </p>
 
             <textarea
@@ -440,7 +443,7 @@ export default function AdminApplicationsPage() {
               onChange={(e) => setRejectionReason(e.target.value)}
               rows={4}
               placeholder="Enter the rejection reason..."
-              className="mt-5 w-full resize-none rounded-xl border border-[#BFE8F5] bg-[#F5F8FC] p-3 text-sm text-[#101B35] outline-none transition focus:border-[#101B35]"
+              className="mt-5 w-full resize-none rounded-xl border border-ice bg-soft-white p-3 text-sm text-navy outline-none transition focus:border-navy"
             />
 
             <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -451,7 +454,7 @@ export default function AdminApplicationsPage() {
                   setRejectionReason("");
                 }}
                 disabled={processingId === selectedApplication._id}
-                className="rounded-xl border border-[#BFE8F5] px-5 py-3 text-sm font-semibold text-[#263653] hover:bg-[#F5F8FC] disabled:opacity-60"
+                className="rounded-xl border border-ice px-5 py-3 text-sm font-semibold text-deep-slate bg-soft-white disabled:opacity-60"
               >
                 Cancel
               </button>
