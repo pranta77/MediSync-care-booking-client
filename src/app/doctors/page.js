@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   Search,
@@ -29,6 +30,8 @@ const departments = [
 const ITEMS_PER_PAGE = 6;
 
 export default function DoctorsPage() {
+   const searchParams = useSearchParams();
+  const initialDepartment = searchParams.get("department");
   // Doctor data
   const [doctors, setDoctors] = useState([]);
   const [totalDoctors, setTotalDoctors] = useState(0);
@@ -40,15 +43,37 @@ export default function DoctorsPage() {
 
   // Filters
   const [search, setSearch] = useState("");
-  const [department, setDepartment] = useState("All Departments");
+  const [department, setDepartment] = useState(
+  departments.includes(initialDepartment)
+    ? initialDepartment
+    : "All Departments"
+);
+
   const [location, setLocation] = useState("");
   const [minFee, setMinFee] = useState("");
   const [maxFee, setMaxFee] = useState("");
   const [sort, setSort] = useState("recommended");
   const [currentPage, setCurrentPage] = useState(1);
+  const [retryCount, setRetryCount] = useState(0);
 
-  // Fetch doctors from backend
-  const fetchDoctors = useCallback(async () => {
+ // Sync department with URL
+// useEffect(() => {
+//   const selectedDepartment = searchParams.get("department");
+
+//   setDepartment(
+//     departments.includes(selectedDepartment)
+//       ? selectedDepartment
+//       : "All Departments"
+//   );
+
+//   setCurrentPage(1);
+// }, [searchParams]);
+
+// Fetch doctors from backend
+useEffect(() => {
+  let isMounted = true;
+
+  const fetchDoctors = async () => {
     try {
       setLoading(true);
       setError("");
@@ -59,7 +84,6 @@ export default function DoctorsPage() {
         sort,
       });
 
-      // Add search and filters only when provided
       if (search.trim()) {
         params.set("search", search.trim());
       }
@@ -81,7 +105,7 @@ export default function DoctorsPage() {
       }
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/doctors?${params.toString()}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/doctors?${params.toString()}`
       );
 
       const data = await response.json();
@@ -90,24 +114,42 @@ export default function DoctorsPage() {
         throw new Error(data.message || "Failed to fetch doctors.");
       }
 
+      if (!isMounted) return;
+
       setDoctors(data.doctors || []);
       setTotalDoctors(data.totalDoctors || 0);
       setTotalPages(data.totalPages || 0);
     } catch (error) {
       console.error("Fetch doctors error:", error);
 
+      if (!isMounted) return;
+
       setDoctors([]);
       setTotalDoctors(0);
       setTotalPages(0);
       setError(error.message || "Something went wrong.");
     } finally {
-      setLoading(false);
+      if (isMounted) {
+        setLoading(false);
+      }
     }
-  }, [search, department, location, minFee, maxFee, sort, currentPage]);
+  };
 
-  useEffect(() => {
-    fetchDoctors();
-  }, [fetchDoctors]);
+  fetchDoctors();
+
+  return () => {
+    isMounted = false;
+  };
+}, [
+  search,
+  department,
+  location,
+  minFee,
+  maxFee,
+  sort,
+  currentPage,
+  retryCount,
+]);
 
   // Reset filters
   const resetFilters = () => {
@@ -343,7 +385,7 @@ export default function DoctorsPage() {
 
                   <button
                     type="button"
-                    onClick={fetchDoctors}
+                    onClick={() => setRetryCount((count) => count + 1)}
                     className="mt-5 rounded-xl bg-navy px-5 py-3 text-sm font-semibold text-white hover:bg-deep-slate"
                   >
                     Try Again
