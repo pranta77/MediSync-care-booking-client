@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -13,6 +14,12 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
+const getDashboardPath = (role) => {
+  if (role === "Admin") return "/dashboard/admin";
+  if (role === "Operator") return "/dashboard/operator";
+  return "/dashboard/patient";
+};
+
 export default function LoginPage() {
   const router = useRouter();
 
@@ -23,6 +30,7 @@ export default function LoginPage() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
 
   const handleChange = (e) => {
@@ -48,12 +56,40 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/dashboard/patient");
+      const { data: sessionData, error: sessionError } =
+        await authClient.getSession();
+
+      if (sessionError || !sessionData?.user) {
+        setError("Unable to retrieve your account information.");
+        return;
+      }
+
+      router.push(getDashboardPath(sessionData.user.role));
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setError("");
+    setGoogleLoading(true);
+
+    try {
+      const { error: googleError } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "http://localhost:3000/callback",
+      });
+
+      if (googleError) {
+        setError(googleError.message || "Google sign-in failed.");
+        setGoogleLoading(false);
+      }
+    } catch {
+      setError("Unable to sign in with Google. Please try again.");
+      setGoogleLoading(false);
     }
   };
 
@@ -180,7 +216,7 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || googleLoading}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-coral px-5 py-3.5 font-semibold text-white transition hover:bg-[#f25555] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
@@ -193,6 +229,43 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+
+          <div className="my-6 flex items-center gap-4">
+            <div className="h-px flex-1 bg-slate-200" />
+            <span className="text-xs text-slate-400">OR CONTINUE WITH</span>
+            <div className="h-px flex-1 bg-slate-200" />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            disabled={loading || googleLoading}
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 px-5 py-3.5 font-semibold text-navy transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {googleLoading ? (
+              <Loader2 className="animate-spin" size={19} />
+            ) : (
+              <svg viewBox="0 0 48 48" className="h-5 w-5">
+                <path
+                  fill="#EA4335"
+                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"
+                />
+                <path
+                  fill="#4285F4"
+                  d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.47-4.73 7.16l7.27 5.64c4.25-3.92 6.7-9.7 6.7-17.27Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.12.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M24 48c6.48 0 11.93-2.13 15.9-5.81l-7.27-5.64c-2.02 1.35-4.6 2.15-8.63 2.15-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 43.62 14.62 48 24 48Z"
+                />
+              </svg>
+            )}
+            Continue with Google
+          </button>
 
           <p className="mt-7 text-center text-sm text-slate-600">
             Don&apos;t have an account?{" "}
