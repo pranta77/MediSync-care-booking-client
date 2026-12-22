@@ -39,11 +39,11 @@ const menuItems = [
     href: "/dashboard/operator/analytics",
     icon: ChartNoAxesCombined,
   },
-  {
-    label: "Profile Settings",
-    href: "/dashboard/operator/profile",
-    icon: UserRound,
-  },
+  // {
+  //   label: "Profile Settings",
+  //   href: "/dashboard/operator/profile",
+  //   icon: UserRound,
+  // },
 ];
 
 export default function OperatorLayout({ children }) {
