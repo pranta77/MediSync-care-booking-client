@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -11,6 +10,7 @@ import {
   UserRound,
   ArrowLeft,
   HeartPulse,
+  FileText,
 } from "lucide-react";
 
 const menuItems = [
@@ -18,6 +18,11 @@ const menuItems = [
     label: "Overview",
     href: "/dashboard/operator",
     icon: LayoutDashboard,
+  },
+  {
+    label: "Doctor Application",
+    href: "/dashboard/operator/application",
+    icon: FileText,
   },
   {
     label: "Manage Schedule",
@@ -55,12 +60,8 @@ export default function OperatorLayout({ children }) {
           </div>
 
           <div>
-            <h2 className="text-xl font-bold text-white">
-              MediSync
-            </h2>
-            <p className="text-xs text-ice">
-              Operator Dashboard
-            </p>
+            <h2 className="text-xl font-bold text-white">MediSync</h2>
+            <p className="text-xs text-ice">Operator Dashboard</p>
           </div>
         </div>
 
@@ -104,9 +105,7 @@ export default function OperatorLayout({ children }) {
       </aside>
 
       {/* Dashboard Content */}
-      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-        {children}
-      </main>
+      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
     </div>
   );
 }
